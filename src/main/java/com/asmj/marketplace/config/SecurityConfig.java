@@ -4,6 +4,8 @@ import com.asmj.marketplace.model.UserAccount;
 import com.asmj.marketplace.model.VendorStatus;
 import com.asmj.marketplace.repository.UserAccountRepository;
 import com.asmj.marketplace.security.MarketplaceUserDetailsService;
+import com.asmj.marketplace.mobile.security.MobileJwtAuthenticationFilter;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import java.util.function.Supplier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,10 +41,15 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             DaoAuthenticationProvider authenticationProvider,
-            UserAccountRepository users) throws Exception {
+            UserAccountRepository users,
+            MobileJwtAuthenticationFilter mobileJwtFilter) throws Exception {
 
         http.authenticationProvider(authenticationProvider)
+            .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/mobile/**"))
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
+                .requestMatchers("/api/mobile/**").authenticated()
                 .requestMatchers("/", "/login", "/register", "/register/**", "/terms",
                         "/css/**", "/js/**", "/images/**", "/products/**", "/api/categories/**", "/api/products/**", "/api/master-data/**", "/api/rentals/categories", "/guest-enquiries", "/contact-queries", "/shops", "/shops/**", "/cart", "/cart/**", "/ads/**", "/jobs", "/jobs/*", "/businesses", "/classifieds", "/error").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/events", "/courses", "/wholesale", "/delivery", "/freelancers").permitAll()
@@ -97,6 +104,12 @@ public class SecurityConfig {
                 .permitAll())
             .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
             .exceptionHandling(ex -> ex.accessDeniedPage("/access-denied"));
+
+        http.exceptionHandling(ex -> ex
+            .defaultAuthenticationEntryPointFor((request, response, authException) ->
+                response.sendError(org.springframework.http.HttpStatus.UNAUTHORIZED.value(), "Unauthorized"),
+                new org.springframework.security.web.util.matcher.AntPathRequestMatcher("/api/mobile/**"))
+            .accessDeniedPage("/access-denied"));
 
         http.sessionManagement(session -> session.sessionFixation(fixation -> fixation.migrateSession()));
         http.headers(headers -> headers
