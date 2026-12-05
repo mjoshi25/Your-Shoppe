@@ -48,7 +48,7 @@ public class SecurityConfig {
             .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/mobile/**"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
+                .requestMatchers("/api/mobile/auth/login", "/api/mobile/auth/register", "/api/mobile/catalog/**").permitAll()
                 .requestMatchers("/api/mobile/**").authenticated()
                 .requestMatchers("/", "/login", "/register", "/register/**", "/terms",
                         "/css/**", "/js/**", "/images/**", "/products/**", "/api/categories/**", "/api/products/**", "/api/master-data/**", "/api/rentals/categories", "/guest-enquiries", "/contact-queries", "/shops", "/shops/**", "/cart", "/cart/**", "/ads/**", "/jobs", "/jobs/*", "/businesses", "/classifieds", "/error").permitAll()
