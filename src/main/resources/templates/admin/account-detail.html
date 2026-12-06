@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Customer account | ASMJ Shoppe</title><link rel="stylesheet" th:href="@{/css/app.css(v=58)}"></head>
+<body><header th:replace="~{fragments/layout :: header}"></header>
+<main class="dashboard-wrap" id="main-content" tabindex="-1">
+  <div class="page-heading"><div><div class="eyebrow">Customer account</div><h1 th:text="${account.fullName}">Customer</h1><p class="muted">Account details and access controls.</p></div><a class="btn secondary" th:href="@{/admin/accounts}">Back to accounts</a></div>
+  <div class="notice success" th:if="${successMessage}" th:text="${successMessage}"></div><div class="notice error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+  <section class="panel"><h2>Account information</h2><dl class="detail-list">
+    <dt>Account ID</dt><dd th:text="${account.id}">ID</dd><dt>Name</dt><dd th:text="${account.fullName}">Name</dd>
+    <dt>Email</dt><dd th:text="${account.email}">Email</dd><dt>Mobile</dt><dd th:text="${account.mobile}">Mobile</dd>
+    <dt>Role</dt><dd th:text="${account.role}">Role</dd><dt>Registration source</dt><dd th:text="${account.registrationSource == null ? 'LEGACY / UNKNOWN' : account.registrationSource}">ANDROID</dd>
+    <dt>Registered</dt><dd th:text="${account.createdAt}">Date</dd><dt>Address</dt><dd th:text="${account.addressLine}">Address</dd>
+    <dt>City / State</dt><dd th:text="${account.city + ' / ' + account.state}">Location</dd><dt>PIN code</dt><dd th:text="${account.pinCode}">PIN</dd>
+    <dt>Terms accepted</dt><dd th:text="${account.termsAccepted ? 'Yes' : 'No'}">Yes</dd><dt>Terms version</dt><dd th:text="${account.acceptedTermsVersion}">1.0</dd><dt>Terms accepted at</dt><dd th:text="${account.termsAcceptedAt}">Date</dd>
+    <dt>Account status</dt><dd th:text="${account.enabled ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</dd>
+  </dl></section>
+  <section class="panel"><h2>Account access</h2><p class="muted">Deactivating a customer blocks future sign-in. It does not delete order history or account records.</p>
+    <form th:action="@{/admin/accounts/{id}/enabled(id=${account.id})}" method="post">
+      <label class="field">Reason<input name="reason" required maxlength="500" placeholder="Enter the reason for this change"></label>
+      <input type="hidden" name="enabled" th:value="${!account.enabled}">
+      <button class="btn" th:classappend="${account.enabled ? ' danger' : ' primary'}" type="submit" th:text="${account.enabled ? 'Deactivate customer' : 'Reactivate customer'}">Update access</button>
+    </form>
+  </section>
+</main></body></html>

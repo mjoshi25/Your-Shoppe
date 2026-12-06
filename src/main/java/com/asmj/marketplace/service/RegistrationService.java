@@ -82,6 +82,8 @@ public class RegistrationService {
         account.setPassword(encoder.encode(form.getPassword()));
         account.setRole(role);
         account.setVendorStatus(status);
+        String source = form.getRegistrationSource();
+        account.setRegistrationSource(source == null || source.isBlank() ? "WEBSITE" : source.trim().toUpperCase());
         if (role == Role.ROLE_CUSTOMER && StringUtils.hasText(form.getReferralCode())) {
             UserAccount referrer = users.findByReferralCodeIgnoreCase(form.getReferralCode().trim()).orElse(null);
             if (referrer == null || referrer.getRole() != Role.ROLE_CUSTOMER || !referrer.isEnabled()) {

@@ -2,6 +2,8 @@ package com.asmj.marketplace.mobile.controller;
 
 import com.asmj.marketplace.mobile.dto.MobileCategoryResponse;
 import com.asmj.marketplace.mobile.dto.MobileProductResponse;
+import com.asmj.marketplace.mobile.dto.MobileProductDetailResponse;
+import com.asmj.marketplace.repository.VendorProfileRepository;
 import com.asmj.marketplace.model.Category;
 import com.asmj.marketplace.product.Product;
 import com.asmj.marketplace.product.ProductRepository;
@@ -20,10 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class MobileCatalogController {
     private final ProductRepository products;
     private final CategoryRepository categories;
+    private final VendorProfileRepository vendorProfiles;
 
-    public MobileCatalogController(ProductRepository products, CategoryRepository categories) {
+    public MobileCatalogController(ProductRepository products, CategoryRepository categories, VendorProfileRepository vendorProfiles) {
         this.products = products;
         this.categories = categories;
+        this.vendorProfiles = vendorProfiles;
     }
 
     @GetMapping("/products")
@@ -31,9 +35,7 @@ public class MobileCatalogController {
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false, name = "q") String query) {
         List<Category> activeCategories = categories.findByActiveTrueOrderByNameAsc();
-        List<String> activeCategoryIds = activeCategories.stream().map(Category::getId).toList();
         List<Product> visible = products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE).stream()
-                .filter(p -> p.getCategoryId() == null || activeCategoryIds.contains(p.getCategoryId()))
                 .filter(p -> categoryId == null || categoryId.isBlank() || categoryId.equals(p.getCategoryId()))
                 .filter(p -> query == null || query.isBlank()
                         || contains(p.getName(), query) || contains(p.getDescription(), query)
@@ -44,6 +46,17 @@ public class MobileCatalogController {
                 "categories", activeCategories.stream().map(MobileCategoryResponse::from).toList(),
                 "products", visible.stream().map(MobileProductResponse::from).toList()
         );
+    }
+
+
+    @GetMapping("/products/{id}")
+    public MobileProductDetailResponse productDetail(@org.springframework.web.bind.annotation.PathVariable String id) {
+        Product product = products.findById(id)
+                .filter(p -> p.getStatus() == ProductStatus.ACTIVE)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Product not found."));
+        var profile = vendorProfiles.findByUserId(product.getVendorUserId()).orElse(null);
+        return MobileProductDetailResponse.from(product, profile);
     }
 
     private boolean contains(String value, String query) {
