@@ -37,9 +37,6 @@ public class RegistrationForm {
     @Size(max = 10)
     private String pinCode;
 
-    private String registrationSource = "WEBSITE";
-    public String getRegistrationSource() { return registrationSource; }
-    public void setRegistrationSource(String registrationSource) { this.registrationSource = registrationSource; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
     public String getEmail() { return email; }

@@ -27,8 +27,6 @@ public class UserAccount {
     private Role role;
     private VendorStatus vendorStatus = VendorStatus.NOT_APPLICABLE;
     private boolean enabled = true;
-    /** Registration channel: WEBSITE, ANDROID, or LEGACY_UNKNOWN. */
-    private String registrationSource = "WEBSITE";
     private Instant createdAt = Instant.now();
     private boolean termsAccepted;
     private String acceptedTermsVersion;
@@ -67,8 +65,6 @@ public class UserAccount {
     public VendorStatus getVendorStatus() { return vendorStatus; }
     public void setVendorStatus(VendorStatus vendorStatus) { this.vendorStatus = vendorStatus; }
     public boolean isEnabled() { return enabled; }
-    public String getRegistrationSource() { return registrationSource; }
-    public void setRegistrationSource(String registrationSource) { this.registrationSource = registrationSource; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
