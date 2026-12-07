@@ -35,8 +35,15 @@ public class MobileCatalogController {
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false, name = "q") String query) {
         List<Category> activeCategories = categories.findByActiveTrueOrderByNameAsc();
+        String selectedCategoryName = (categoryId == null || categoryId.isBlank()) ? null
+                : activeCategories.stream()
+                    .filter(c -> categoryId.equals(c.getId()))
+                    .map(Category::getName)
+                    .findFirst().orElse(null);
         List<Product> visible = products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE).stream()
-                .filter(p -> categoryId == null || categoryId.isBlank() || categoryId.equals(p.getCategoryId()))
+                .filter(p -> categoryId == null || categoryId.isBlank()
+                        || categoryId.equals(p.getCategoryId())
+                        || (selectedCategoryName != null && selectedCategoryName.equalsIgnoreCase(p.getCategoryName())))
                 .filter(p -> query == null || query.isBlank()
                         || contains(p.getName(), query) || contains(p.getDescription(), query)
                         || contains(p.getCategoryName(), query) || contains(p.getSubcategoryName(), query))
