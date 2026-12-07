@@ -148,6 +148,7 @@ public class SettingsController {
             case ROLE_ADMIN -> "Administrator";
             case ROLE_VENDOR -> "Vendor";
             case ROLE_CUSTOMER -> "Customer";
+            case ROLE_DRIVER -> "Driver";
         };
     }
 }
