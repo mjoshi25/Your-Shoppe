@@ -19,6 +19,8 @@ public class RentalVehicle {
     private int seatingCapacity;
     private String description;
     private String imageUrl;
+    private String driverLicenceDocumentUrl;
+    private String insuranceDocumentUrl;
     private String driverName;
     private String driverMobile;
     private String driverLicenceNumber;
@@ -45,6 +47,8 @@ public class RentalVehicle {
     public int getSeatingCapacity(){return seatingCapacity;} public void setSeatingCapacity(int v){seatingCapacity=v;}
     public String getDescription(){return description;} public void setDescription(String v){description=v;}
     public String getImageUrl(){return imageUrl;} public void setImageUrl(String v){imageUrl=v;}
+    public String getDriverLicenceDocumentUrl(){return driverLicenceDocumentUrl;} public void setDriverLicenceDocumentUrl(String v){driverLicenceDocumentUrl=v;}
+    public String getInsuranceDocumentUrl(){return insuranceDocumentUrl;} public void setInsuranceDocumentUrl(String v){insuranceDocumentUrl=v;}
     public String getDriverName(){return driverName;} public void setDriverName(String v){driverName=v;}
     public String getDriverMobile(){return driverMobile;} public void setDriverMobile(String v){driverMobile=v;}
     public String getDriverLicenceNumber(){return driverLicenceNumber;} public void setDriverLicenceNumber(String v){driverLicenceNumber=v;}
