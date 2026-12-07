@@ -21,6 +21,7 @@ public class RentalVehicle {
     private String imageUrl;
     private String driverLicenceDocumentUrl;
     private String insuranceDocumentUrl;
+    @Indexed private String assignedDriverUserId;
     private String driverName;
     private String driverMobile;
     private String driverLicenceNumber;
@@ -49,6 +50,7 @@ public class RentalVehicle {
     public String getImageUrl(){return imageUrl;} public void setImageUrl(String v){imageUrl=v;}
     public String getDriverLicenceDocumentUrl(){return driverLicenceDocumentUrl;} public void setDriverLicenceDocumentUrl(String v){driverLicenceDocumentUrl=v;}
     public String getInsuranceDocumentUrl(){return insuranceDocumentUrl;} public void setInsuranceDocumentUrl(String v){insuranceDocumentUrl=v;}
+    public String getAssignedDriverUserId(){return assignedDriverUserId;} public void setAssignedDriverUserId(String v){assignedDriverUserId=v;}
     public String getDriverName(){return driverName;} public void setDriverName(String v){driverName=v;}
     public String getDriverMobile(){return driverMobile;} public void setDriverMobile(String v){driverMobile=v;}
     public String getDriverLicenceNumber(){return driverLicenceNumber;} public void setDriverLicenceNumber(String v){driverLicenceNumber=v;}

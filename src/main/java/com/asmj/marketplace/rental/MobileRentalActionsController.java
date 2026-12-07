@@ -93,6 +93,7 @@ public class MobileRentalActionsController {
         BigDecimal fare=v.getBaseFare().add(v.getPerKmRate().multiply(distance).multiply("ROUND_TRIP".equals(r.tripType())?new BigDecimal("2"):BigDecimal.ONE)).setScale(2,RoundingMode.HALF_UP);
         RentalBooking b=new RentalBooking(); b.setBookingNumber("RNT-"+UUID.randomUUID().toString().substring(0,8).toUpperCase());
         b.setCustomerUserId(u.getId()); b.setCustomerName(u.getFullName()); b.setCustomerMobile(u.getMobile());
+        b.setDriverUserId(v.getAssignedDriverUserId());
         b.setOwnerUserId(v.getOwnerUserId()); b.setVehicleId(v.getId()); b.setVehicleName(v.getMakeModel());
         b.setVehicleCategory(v.getVehicleCategory()); b.setVehicleSubcategory(v.getVehicleSubcategory()); b.setTripType(r.tripType());
         b.setPickupAddress(r.pickupAddress().trim()); b.setPickupPinCode(r.pickupPinCode()); b.setPickupLatitude(r.pickupLatitude()); b.setPickupLongitude(r.pickupLongitude());
@@ -134,7 +135,7 @@ public class MobileRentalActionsController {
         else throw bad("Choose cash or UPI.");
         b.setUpdatedAt(Instant.now());
         RentalBooking saved=bookings.save(b);
-        audit.record(u.getEmail(),"CUSTOMER","RENTAL_CASH_PAYMENT_SELECTED","RENTAL_BOOKING",id,"Cash payable on trip");
+        audit.record(user(principal,Role.ROLE_CUSTOMER).getEmail(),"CUSTOMER","RENTAL_CASH_PAYMENT_SELECTED","RENTAL_BOOKING",id,"Cash payable on trip");
         notifications.notifyUser(b.getOwnerUserId(),"Rental payment preference selected","Customer selected cash payment for booking "+b.getBookingNumber()+".","RENTAL_BOOKING",id);
         return saved;
     }

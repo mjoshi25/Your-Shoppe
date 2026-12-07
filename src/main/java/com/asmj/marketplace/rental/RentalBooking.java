@@ -14,6 +14,7 @@ public class RentalBooking {
     @Indexed private String customerUserId;
     @Indexed private String ownerUserId;
     @Indexed private String vehicleId;
+    @Indexed private String driverUserId;
     private String bookingNumber;
     private String customerName;
     private String customerMobile;
@@ -63,6 +64,7 @@ public class RentalBooking {
     public String getCustomerUserId(){return customerUserId;} public void setCustomerUserId(String v){customerUserId=v;}
     public String getOwnerUserId(){return ownerUserId;} public void setOwnerUserId(String v){ownerUserId=v;}
     public String getVehicleId(){return vehicleId;} public void setVehicleId(String v){vehicleId=v;}
+    public String getDriverUserId(){return driverUserId;} public void setDriverUserId(String v){driverUserId=v;}
     public String getBookingNumber(){return bookingNumber;} public void setBookingNumber(String v){bookingNumber=v;}
     public String getCustomerName(){return customerName;} public void setCustomerName(String v){customerName=v;}
     public String getCustomerMobile(){return customerMobile;} public void setCustomerMobile(String v){customerMobile=v;}

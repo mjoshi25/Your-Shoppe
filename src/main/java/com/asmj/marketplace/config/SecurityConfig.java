@@ -4,6 +4,8 @@ import com.asmj.marketplace.model.UserAccount;
 import com.asmj.marketplace.model.VendorStatus;
 import com.asmj.marketplace.repository.UserAccountRepository;
 import com.asmj.marketplace.security.MarketplaceUserDetailsService;
+import com.asmj.marketplace.mobile.security.MobileJwtAuthenticationFilter;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import java.util.function.Supplier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,9 +41,11 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             DaoAuthenticationProvider authenticationProvider,
-            UserAccountRepository users) throws Exception {
+            UserAccountRepository users,
+            MobileJwtAuthenticationFilter mobileJwtFilter) throws Exception {
 
         http.authenticationProvider(authenticationProvider)
+            .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login", "/register", "/register/**", "/terms",
                         "/css/**", "/js/**", "/images/**", "/products/**", "/api/categories/**", "/api/products/**", "/api/master-data/**", "/api/rentals/categories", "/api/mobile/catalog/products", "/api/mobile/catalog/products/**", "/api/mobile/rentals/categories", "/api/mobile/rentals/vehicles", "/guest-enquiries", "/contact-queries", "/shops", "/shops/**", "/cart", "/cart/**", "/ads/**", "/jobs", "/jobs/*", "/businesses", "/classifieds", "/error").permitAll()
@@ -64,6 +68,8 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/services", "/services/**").permitAll()
                 .requestMatchers("/service-provider/**", "/provider/services/**").authenticated()
                 .requestMatchers("/api/mobile/rentals/customer/**").hasRole("CUSTOMER")
+                .requestMatchers("/api/mobile/rentals/driver/**").hasRole("DRIVER")
+                .requestMatchers("/api/mobile/rentals/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/mobile/rentals/vendor/**").access((Supplier<Authentication> authentication, RequestAuthorizationContext context) -> { Authentication current=authentication.get(); if(current==null||!current.isAuthenticated()) return new AuthorizationDecision(false); UserAccount account=users.findByEmailIgnoreCase(current.getName()).orElse(null); return new AuthorizationDecision(account!=null && account.isEnabled() && account.getRole()==com.asmj.marketplace.model.Role.ROLE_VENDOR && account.getVendorStatus()==VendorStatus.APPROVED); })
                 .requestMatchers("/rentals/*/book", "/customer/rentals", "/customer/rentals/**", "/api/rentals/**").hasRole("CUSTOMER")
                 .requestMatchers("/rentals", "/rentals/**").permitAll()
