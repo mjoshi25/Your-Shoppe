@@ -13,5 +13,6 @@ public interface UserAccountRepository extends MongoRepository<UserAccount, Stri
     List<UserAccount> findByReferredByUserId(String referredByUserId);
     boolean existsByEmailIgnoreCase(String email);
     List<UserAccount> findByRoleOrderByCreatedAtDesc(Role role);
+    List<UserAccount> findAllByOrderByCreatedAtDesc();
     long countByRoleAndVendorStatus(Role role, VendorStatus status);
 }
