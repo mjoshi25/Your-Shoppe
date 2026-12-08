@@ -39,6 +39,7 @@ public class MobileRentalDriverController {
             String temporaryPassword, String licenceNumber, LocalDate licenceValidUntil, String licenceDocumentUrl) {}
     public record AssignDriver(String driverUserId) {}
     public record Odometer(Integer km) {}
+    public record DriverSummary(String userId,String fullName,String mobile,LocalDate licenceValidUntil,String status) {}
     private ResponseStatusException bad(String message){return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);}
     private UserAccount account(Principal p, Role role){
         if(p==null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -69,6 +70,17 @@ public class MobileRentalDriverController {
         audit.record(admin.getEmail(),"ADMIN","RENTAL_DRIVER_CREATED","RENTAL_DRIVER",saved.getId(),"Driver account provisioned for vendor "+owner.getId());
         notifications.notifyUser(driver.getId(),"Driver account created","Your ASMJ Shoppe driver account is ready. Sign in and review assigned trips.","RENTAL_DRIVER",saved.getId());
         return saved;
+    }
+
+    /** Return only the authenticated vendor's approved drivers; never expose other vendors' staff. */
+    @GetMapping("/vendor/drivers")
+    public List<DriverSummary> vendorDrivers(Principal principal) {
+        UserAccount owner=account(principal,Role.ROLE_VENDOR);
+        return profiles.findByOwnerUserIdOrderByCreatedAtDesc(owner.getId()).stream()
+            .filter(p -> "APPROVED".equals(p.getStatus()))
+            .filter(p -> p.getLicenceValidUntil()!=null && !p.getLicenceValidUntil().isBefore(LocalDate.now()))
+            .map(p -> new DriverSummary(p.getUserId(),p.getFullName(),p.getMobile(),p.getLicenceValidUntil(),p.getStatus()))
+            .toList();
     }
 
     /** Vendor can assign only a driver profile belonging to that vendor. */

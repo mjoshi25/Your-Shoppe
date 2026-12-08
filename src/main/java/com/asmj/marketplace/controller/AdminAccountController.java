@@ -61,8 +61,8 @@ public class AdminAccountController {
                                 @RequestParam(required = false) String reason,
                                 Principal principal, RedirectAttributes redirect) {
         UserAccount account = users.findById(id).orElse(null);
-        if (account == null || account.getRole() != Role.ROLE_CUSTOMER) {
-            redirect.addFlashAttribute("errorMessage", "Use Manage Vendors for vendor approval and suspension. Only customer account access can be changed here.");
+        if (account == null || (account.getRole() != Role.ROLE_CUSTOMER && account.getRole() != Role.ROLE_DRIVER)) {
+            redirect.addFlashAttribute("errorMessage", "Vendor access is managed through Manage Vendors. Only customer and driver account access can be changed here.");
             return "redirect:/admin/accounts";
         }
         if (reason == null || reason.isBlank()) {
@@ -71,9 +71,10 @@ public class AdminAccountController {
         }
         account.setEnabled(enabled);
         users.save(account);
-        audit.record(principal.getName(), "ADMIN", enabled ? "CUSTOMER_ACCOUNT_ENABLED" : "CUSTOMER_ACCOUNT_DISABLED",
+        String accountType = account.getRole() == Role.ROLE_DRIVER ? "DRIVER" : "CUSTOMER";
+        audit.record(principal.getName(), "ADMIN", accountType + (enabled ? "_ACCOUNT_ENABLED" : "_ACCOUNT_DISABLED"),
                 "USER_ACCOUNT", id, reason.trim());
-        redirect.addFlashAttribute("successMessage", enabled ? "Customer account activated." : "Customer account deactivated.");
+        redirect.addFlashAttribute("successMessage", accountType.substring(0,1) + accountType.substring(1).toLowerCase(Locale.ROOT) + (enabled ? " account activated." : " account deactivated."));
         return "redirect:/admin/accounts/" + id;
     }
 

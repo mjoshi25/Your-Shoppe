@@ -44,6 +44,7 @@
           <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/approval-center}">Approval Centre</a>
           <a sec:authorize="hasRole('VENDOR')" th:href="@{/dashboard}">Vendor dashboard</a>
           <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}">Admin dashboard</a>
+          <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/accounts}">Manage Accounts</a>
           <a th:href="@{/settings}">Profile &amp; settings</a>
           <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/orders}">My orders</a>
           <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/rentals}">My rental bookings</a>
