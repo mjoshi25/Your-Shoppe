@@ -47,6 +47,10 @@ public class SecurityConfig {
         http.authenticationProvider(authenticationProvider)
             .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
+                // Mobile login and registration must be reachable before a JWT exists.
+                // Keep /api/mobile/auth/me protected by the bearer-token filter.
+                .requestMatchers(org.springframework.http.HttpMethod.POST,
+                        "/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
                 .requestMatchers("/", "/login", "/register", "/register/**", "/terms",
                         "/css/**", "/js/**", "/images/**", "/products/**", "/api/categories/**", "/api/products/**", "/api/master-data/**", "/api/rentals/categories", "/api/mobile/catalog/products", "/api/mobile/catalog/products/**", "/api/mobile/rentals/categories", "/api/mobile/rentals/vehicles", "/guest-enquiries", "/contact-queries", "/shops", "/shops/**", "/cart", "/cart/**", "/ads/**", "/jobs", "/jobs/*", "/businesses", "/classifieds", "/error").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/events", "/courses", "/wholesale", "/delivery", "/freelancers").permitAll()
