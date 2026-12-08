@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import com.asmj.marketplace.repository.UserAccountRepository;
 import java.security.Principal;
 import org.springframework.ui.Model;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -15,6 +16,21 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class CurrentUserAdvice {
     private final UserAccountRepository users; private final AdvertisingService advertising; private final com.asmj.marketplace.notification.NotificationService notifications;
     public CurrentUserAdvice(UserAccountRepository users, AdvertisingService advertising, com.asmj.marketplace.notification.NotificationService notifications) { this.users = users; this.advertising = advertising; this.notifications = notifications; }
+
+    /**
+     * Resolve Spring Security's deferred CSRF token while the response is still uncommitted.
+     * Public pages such as the homepage contain POST forms and render the token in Thymeleaf.
+     * Eager resolution here prevents Thymeleaf from triggering session creation late in view rendering.
+     */
+    @ModelAttribute("_csrf")
+    public CsrfToken exposeCsrfToken(HttpServletRequest request) {
+        Object value = request.getAttribute("_csrf");
+        if (value instanceof CsrfToken csrfToken) {
+            csrfToken.getToken();
+            return csrfToken;
+        }
+        return null;
+    }
 
     @ModelAttribute
     public void addSignedInUser(Principal principal, Model model, HttpServletRequest request) {

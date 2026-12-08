@@ -15,6 +15,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.Customizer;
@@ -44,7 +47,11 @@ public class SecurityConfig {
             UserAccountRepository users,
             MobileJwtAuthenticationFilter mobileJwtFilter) throws Exception {
 
-        http.authenticationProvider(authenticationProvider)
+        http.csrf(csrf -> csrf
+                // Mobile endpoints authenticate with bearer JWTs, not browser sessions.
+                // Keep CSRF protection enabled for all Thymeleaf/browser form submissions.
+                .ignoringRequestMatchers("/api/mobile/**"))
+            .authenticationProvider(authenticationProvider)
             .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 // Mobile authentication endpoints must be reachable before a JWT exists.
@@ -108,7 +115,12 @@ public class SecurityConfig {
                 .failureUrl("/login?error")
                 .permitAll())
             .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
-            .exceptionHandling(ex -> ex.accessDeniedPage("/access-denied"));
+            .exceptionHandling(ex -> ex
+                // Never redirect mobile API clients to the HTML login page.
+                .defaultAuthenticationEntryPointFor(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                    new AntPathRequestMatcher("/api/mobile/**"))
+                .accessDeniedPage("/access-denied"));
 
         http.sessionManagement(session -> session.sessionFixation(fixation -> fixation.migrateSession()));
         http.headers(headers -> headers
