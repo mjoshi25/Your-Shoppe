@@ -62,7 +62,7 @@ public class MobileTutorConnectController {
     @GetMapping("/tutors") public List<Map<String,Object>> tutors(@RequestParam(required=false) String subject,
             @RequestParam(required=false) String grade,@RequestParam(required=false) String mode,
             @RequestParam(required=false) String city,@RequestParam(required=false) String pinCode) {
-        return discovery.search(subject,grade,mode,city,pinCode).stream().map(this::tutorView).toList();
+		return discovery.search(subject, grade, mode, city, pinCode, language, location).stream().map(this::tutorView).toList();
     }
     @GetMapping("/students") public List<Map<String,Object>> students(Principal p) { return students.list(parent(p)).stream().map(this::studentView).toList(); }
     @PostMapping("/students") public Map<String,Object> saveStudent(Principal p,@RequestBody StudentRequest r) {
