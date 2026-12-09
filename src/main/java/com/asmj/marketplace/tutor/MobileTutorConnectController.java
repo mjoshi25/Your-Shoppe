@@ -22,12 +22,15 @@ public class MobileTutorConnectController {
     private final TutorEngagementService engagements;
     private final TutorSafetyService safety;
     private final TutorProfileRepository tutorProfiles;
+    private final TutorClassroomService classroom;
+    private final TutorBillingService billing;
+    private final TutorOnboardingService onboarding;
 
     public MobileTutorConnectController(UserAccountRepository users, TutorConnectSettingsService settings,
             TutorDiscoveryService discovery, TutorStudentService students, TutorEngagementService engagements,
-            TutorSafetyService safety, TutorProfileRepository tutorProfiles) {
+            TutorSafetyService safety, TutorProfileRepository tutorProfiles, TutorClassroomService classroom, TutorBillingService billing, TutorOnboardingService onboarding) {
         this.users=users; this.settings=settings; this.discovery=discovery; this.students=students;
-        this.engagements=engagements; this.safety=safety; this.tutorProfiles=tutorProfiles;
+        this.engagements=engagements; this.safety=safety; this.tutorProfiles=tutorProfiles; this.classroom=classroom; this.billing=billing; this.onboarding=onboarding;
     }
     private UserAccount actor(Principal p) {
         if (p==null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -76,14 +79,95 @@ public class MobileTutorConnectController {
         return rows.stream().map(this::engagementView).toList();
     }
     @PostMapping("/enquiries/{id}/messages") public Map<String,Object> message(Principal p,@PathVariable String id,@RequestBody MessageRequest r) {return engagementView(engagements.message(actor(p),id,r.message()));}
+
+
+    @GetMapping("/enquiries/{id}") public Map<String,Object> enquiryDetail(Principal p,@PathVariable String id) {
+        return engagementView(engagements.findFor(actor(p),id));
+    }
+    @PostMapping("/enquiries/{id}/demo") public Map<String,Object> requestDemo(Principal p,@PathVariable String id,@RequestBody DemoRequest r) {
+        return engagementView(engagements.demo(actor(p),id,r.date(),r.time(),r.mode()));
+    }
+    @PostMapping("/enquiries/{id}/demo-decision") public Map<String,Object> demoDecision(Principal p,@PathVariable String id,@RequestBody DemoDecisionRequest r) {
+        return engagementView(engagements.demoDecision(actor(p),id,r.accept()));
+    }
+    @PostMapping("/enquiries/{id}/agreement") public Map<String,Object> proposeAgreement(Principal p,@PathVariable String id,@RequestBody AgreementRequest r) {
+        long paise=Math.multiplyExact(r.monthlyFeeRupees(),100L);
+        return engagementView(engagements.propose(actor(p),id,paise,r.startDate(),r.schedule(),r.terms()));
+    }
+    @PostMapping("/enquiries/{id}/accept") public Map<String,Object> acceptAgreement(Principal p,@PathVariable String id) {
+        return engagementView(engagements.accept(actor(p),id));
+    }
+
+
+    @GetMapping("/classroom/overview") public Map<String,Object> classroomOverview(Principal p) {
+        UserAccount u=actor(p);
+        return Map.of("agreements", classroom.agreements(u).stream().map(this::engagementView).toList(),
+                "sessions", classroom.sessions(u).stream().map(this::sessionView).toList(),
+                "tasks", classroom.tasks(u).stream().map(this::taskView).toList(),
+                "submissions", classroom.submissions(u).stream().map(this::submissionView).toList(),
+                "attendance", classroom.agreements(u).stream().flatMap(a -> classroom.attendance(u,a.getId()).stream()).map(a -> Map.of("sessionId",a.getSessionId(),"studentName",a.getStudentDisplayName(),"status",a.getStatus(),"remarks",a.getRemarks()==null?"":a.getRemarks(),"markedAt",a.getMarkedAt())).toList());
+    }
+    @PostMapping("/classroom/agreements/{id}/sessions") public Map<String,Object> schedule(Principal p,@PathVariable String id,@RequestBody SessionRequest r) {
+        String meetingUrl=r.meetingUrl();
+        if ("ONLINE".equals(r.mode()) && (meetingUrl==null || meetingUrl.isBlank())) {
+            meetingUrl="https://meet.jit.si/asmj-tutor-"+java.util.UUID.randomUUID();
+        }
+        return sessionView(classroom.schedule(actor(p),id,r.title(),r.description(),r.startsAt(),r.durationMinutes(),r.mode(),meetingUrl));
+    }
+    @PostMapping("/classroom/sessions/{id}/attendance") public Map<String,Object> attendance(Principal p,@PathVariable String id,@RequestBody AttendanceRequest r) {
+        TutorAttendance a=classroom.markAttendance(actor(p),id,r.status(),r.remarks());
+        return Map.of("id",a.getId(),"status",a.getStatus(),"remarks",a.getRemarks());
+    }
+    @PostMapping("/classroom/agreements/{id}/tasks") public Map<String,Object> createTask(Principal p,@PathVariable String id,@RequestBody TaskRequest r) {
+        return taskView(classroom.createTask(actor(p),id,r.type(),r.title(),r.instructions(),r.dueDate(),r.maxMarks(),r.resourceUrl()));
+    }
+    @PostMapping("/classroom/tasks/{id}/submit") public Map<String,Object> submit(Principal p,@PathVariable String id,@RequestBody SubmissionRequest r) {
+        return submissionView(classroom.submit(actor(p),id,r.answer()));
+    }
+    @PostMapping("/classroom/submissions/{id}/grade") public Map<String,Object> grade(Principal p,@PathVariable String id,@RequestBody GradeRequest r) {
+        return submissionView(classroom.grade(actor(p),id,r.marks(),r.feedback()));
+    }
+    @GetMapping("/billing") public List<Map<String,Object>> bills(Principal p) {
+        UserAccount u=actor(p); List<TutorMonthlyBill> rows=tutorProfiles.findByUserId(u.getId()).isPresent()?billing.tutorBills(u):billing.parentBills(u);
+        return rows.stream().map(this::billView).toList();
+    }
+    @PostMapping("/billing/agreements/{id}/issue") public Map<String,Object> issueBill(Principal p,@PathVariable String id,@RequestBody IssueBillRequest r) {
+        return billView(billing.issue(actor(p),id,r.period()));
+    }
+    @PostMapping("/billing/{id}/direct-receipt") public Map<String,Object> directReceipt(Principal p,@PathVariable String id,@RequestBody ReceiptRequest r) {
+        return billView(billing.tutorDeclareDirect(actor(p),id,r.amountPaise(),r.reference(),r.note()));
+    }
+    @PostMapping("/billing/{id}/confirm") public Map<String,Object> confirmBill(Principal p,@PathVariable String id,@RequestBody ConfirmBillRequest r) {
+        return billView(billing.parentConfirm(actor(p),id,r.confirm(),r.reason()));
+    }
+    @PostMapping("/billing/{id}/commission-paid") public Map<String,Object> commissionPaid(Principal p,@PathVariable String id,@RequestBody CommissionRequest r) {
+        return billView(billing.tutorDeclareCommissionPaid(actor(p),id,r.reference()));
+    }
+    private Map<String,Object> sessionView(TutorClassSession x){Map<String,Object> m=new LinkedHashMap<>();m.put("id",x.getId());m.put("agreementId",x.getAgreementId());m.put("title",x.getTitle());m.put("subject",x.getSubject());m.put("startsAt",x.getStartsAt());m.put("durationMinutes",x.getDurationMinutes());m.put("mode",x.getMode());m.put("meetingUrl",x.getMeetingUrl());m.put("status",x.getStatus());m.put("studentName",x.getStudentDisplayName());return m;}
+    private Map<String,Object> taskView(TutorLearningTask x){Map<String,Object> m=new LinkedHashMap<>();m.put("id",x.getId());m.put("agreementId",x.getAgreementId());m.put("type",x.getType());m.put("title",x.getTitle());m.put("instructions",x.getInstructions());m.put("dueDate",x.getDueDate());m.put("maxMarks",x.getMaxMarks());m.put("resourceUrl",x.getResourceUrl());m.put("studentName",x.getStudentDisplayName());return m;}
+    private Map<String,Object> submissionView(TutorLearningSubmission x){Map<String,Object> m=new LinkedHashMap<>();m.put("id",x.getId());m.put("taskId",x.getTaskId());m.put("title",x.getStudentDisplayName());m.put("answer",x.getAnswer());m.put("status",x.getStatus());m.put("marksAwarded",x.getMarksAwarded());m.put("feedback",x.getFeedback());return m;}
+    private Map<String,Object> billView(TutorMonthlyBill x){Map<String,Object> m=new LinkedHashMap<>();m.put("id",x.getId());m.put("agreementId",x.getAgreementId());m.put("period",x.getBillingPeriod());m.put("tuitionFeePaise",x.getTuitionFeePaise());m.put("totalPaidPaise",x.getTotalPaidPaise());m.put("paymentStatus",x.getPaymentStatus());m.put("commissionDuePaise",x.getCommissionDuePaise());m.put("commissionStatus",x.getCommissionStatus());return m;}
+    public record SessionRequest(String title,String description,java.time.LocalDateTime startsAt,int durationMinutes,String mode,String meetingUrl){}
+    public record AttendanceRequest(String status,String remarks){}
+    public record TaskRequest(String type,String title,String instructions,java.time.LocalDate dueDate,double maxMarks,String resourceUrl){}
+    public record SubmissionRequest(String answer){}
+    public record GradeRequest(double marks,String feedback){}
+    public record IssueBillRequest(String period){}
+    public record ReceiptRequest(long amountPaise,String reference,String note){}
+    public record ConfirmBillRequest(boolean confirm,String reason){}
+    public record CommissionRequest(String reference){}
+
     @PostMapping("/safety-reports") public Map<String,Object> report(Principal p,@RequestBody SafetyRequest r) {
         TutorSafetyReport x=safety.submit(actor(p),r.agreementId(),r.category(),r.description(),r.severity());return safetyView(x);
     }
     @GetMapping("/safety-reports") public List<Map<String,Object>> reports(Principal p) {return safety.mine(actor(p)).stream().map(this::safetyView).toList();}
-    private Map<String,Object> engagementView(TutorEngagement e) {Map<String,Object> m=new LinkedHashMap<>();m.put("id",e.getId());m.put("studentName",e.getStudentDisplayName());m.put("subject",e.getSubject());m.put("message",e.getMessage());m.put("status",e.getStatus());m.put("agreementStatus",e.getAgreementStatus());m.put("demoStatus",e.getDemoStatus());m.put("updatedAt",e.getUpdatedAt());m.put("messages",e.getMessages().stream().map(x -> Map.of("role",x.getSenderRole(),"body",x.getBody(),"sentAt",x.getSentAt())).toList());return m;}
+    private Map<String,Object> engagementView(TutorEngagement e) {Map<String,Object> m=new LinkedHashMap<>();m.put("id",e.getId());m.put("studentName",e.getStudentDisplayName());m.put("subject",e.getSubject());m.put("message",e.getMessage());m.put("status",e.getStatus());m.put("agreementStatus",e.getAgreementStatus());m.put("demoStatus",e.getDemoStatus());m.put("updatedAt",e.getUpdatedAt());m.put("demoDate",e.getDemoDate());m.put("demoTime",e.getDemoTime());m.put("demoMode",e.getDemoMode());m.put("monthlyFeePaise",e.getMonthlyFeePaise());m.put("scheduleSummary",e.getScheduleSummary());m.put("agreementTerms",e.getAgreementTerms());m.put("messages",e.getMessages().stream().map(x -> Map.of("role",x.getSenderRole(),"body",x.getBody(),"sentAt",x.getSentAt())).toList());return m;}
     private Map<String,Object> safetyView(TutorSafetyReport r) {Map<String,Object> m=new LinkedHashMap<>();m.put("id",r.getId());m.put("agreementId",r.getAgreementId());m.put("category",r.getCategory());m.put("description",r.getDescription());m.put("severity",r.getSeverity());m.put("status",r.getStatus());m.put("createdAt",r.getCreatedAt());return m;}
     public record StudentRequest(String id,String name,String ageBand,String grade,List<String> subjects,String learningMode,String city,String pinCode,String guardianRelationship,boolean guardianConsent){}
     public record EnquiryRequest(String tutorId,String studentId,String subject,String message){}
     public record MessageRequest(String message){}
+    public record DemoRequest(java.time.LocalDate date,String time,String mode){}
+    public record DemoDecisionRequest(boolean accept){}
+    public record AgreementRequest(long monthlyFeeRupees,java.time.LocalDate startDate,String schedule,String terms){}
     public record SafetyRequest(String agreementId,String category,String description,String severity){}
 }
