@@ -123,3 +123,11 @@ Important boundaries:
 - A new tutor profile is linked to the existing account ID and email; it does not introduce a separate `ROLE_TUTOR` or disrupt existing customer/vendor roles.
 
 Testing status for this ZIP: archive integrity and source-level inspection only. Maven compilation, unit/integration tests, MongoDB persistence, Cloudinary upload, browser rendering and end-to-end workflows have not been run in this environment. Run `mvn clean test` and manually test with a non-production account before deployment.
+
+
+## Navigation regression correction (December 2026)
+
+- Restored an explicit **Connect to a service** entry in the Services navigation and homepage discovery card.
+- Expanded Rentals navigation with **Vehicle rental** and **Find a vehicle with driver** entries; customer accounts also receive a direct My rental bookings shortcut.
+- Added direct Vehicle rental discovery to Explore all.
+- These links reuse existing `/services`, `/rentals`, and `/customer/rentals` routes; no replacement booking or service workflow was introduced.
