@@ -240,3 +240,10 @@ Source-level inspection and archive integrity only. Maven compilation, MongoDB u
 
 ### Validation notes
 - ZIP archive integrity is checked when packaging. Maven compilation, MongoDB integration, browser rendering, real meeting-provider sessions and end-to-end role testing must be completed in the user's Java 17 test environment before deployment.
+
+
+## Tutor Connect Phases 11–12 status
+
+Phase 11 adds confidential agreement-participant safety report submission and an Admin review/status workflow. Admin routes are protected by the existing `/admin/**` ADMIN rule; customer portal safety routes are protected by CUSTOMER authorization. Reports are linked to accepted agreements and visible to the reporter and Admin. This is an initial case-intake workflow, not a complete safeguarding or emergency-response programme.
+
+Phase 12 readiness notes: the existing web application and shared backend remain the integration baseline. Android UI/API integration, device testing, payment partner onboarding, live classroom provider, independent security testing, and legal/CA review remain required before production. No production deployment is performed by this package.
