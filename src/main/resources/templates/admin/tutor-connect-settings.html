@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="tc-wrap">
-  <p><a th:href="@{/admin/dashboard}">← Admin Dashboard</a></p>
+  <p><a th:href="@{/admin/dashboard}">← Admin Dashboard</a> · <a th:href="@{/admin/tutor-connect/applications}">Review tutor applications</a></p>
   <h1>Tutor Connect – Financial & Compliance Settings</h1>
   <p class="tc-muted">Configure registration charges, monthly commission and supported payment routes. Saving these settings does not activate payment collection or publish Tutor Connect.</p>
   <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>

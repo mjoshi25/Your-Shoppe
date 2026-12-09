@@ -103,3 +103,23 @@ Tutor onboarding, registration-fee payment integration, student/parent profiles 
 - Confirm no secrets or production data are included in the archive.
 - Complete legal, tax and payment-partner review before enabling Tutor Connect or collecting payments.
 - Obtain explicit approval before deploying to production.
+
+## Tutor Connect — Phase 2: Tutor onboarding and verification
+
+Implemented in this milestone:
+- Tutor application profiles are stored separately from `users`; applying as a tutor does not change an existing customer's marketplace login role.
+- Authenticated users can create a tutor profile with personal details, subjects, grades, home/online teaching modes, languages and location.
+- Identity and qualification documents can be uploaded to the configured Cloudinary document folder. Upload is not treated as verification.
+- Registration fee is captured as a paise amount on initial profile creation. A tutor can declare UPI, bank-transfer or cash payment; a declaration or screenshot is not proof of receipt.
+- Admin can inspect applications, independently verify the fee, verify/reject identity and qualification documents, and approve, reject or request changes.
+- Tutor approval is blocked until the applicable fee is verified and identity/required qualification documents are verified.
+- Registration validity is set on approval using the configured validity period.
+- The application remains unavailable while Tutor Connect is disabled. Admin review routes are protected by the existing `/admin/**` security rule; applicant routes require authentication.
+
+Important boundaries:
+- This milestone does not integrate a payment gateway for the registration fee. The current fee declaration is a manual reconciliation workflow; Admin must verify receipt against actual bank/UPI/cash records before marking paid.
+- No public tutor discovery, parent/student profiles, booking, monthly tuition collection, commission ledger, mobile API or Android screens are included yet.
+- The uploaded document links are private application data by workflow, but the current Cloudinary upload helper returns a secure URL. Before production, confirm Cloudinary access controls / signed delivery and retention policies for identity documents. Do not treat this milestone as a legal or regulatory compliance certification.
+- A new tutor profile is linked to the existing account ID and email; it does not introduce a separate `ROLE_TUTOR` or disrupt existing customer/vendor roles.
+
+Testing status for this ZIP: archive integrity and source-level inspection only. Maven compilation, unit/integration tests, MongoDB persistence, Cloudinary upload, browser rendering and end-to-end workflows have not been run in this environment. Run `mvn clean test` and manually test with a non-production account before deployment.
