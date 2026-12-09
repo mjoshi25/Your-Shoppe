@@ -1,0 +1,27 @@
+package com.asmj.marketplace.tutor;
+
+import com.asmj.marketplace.model.Role;
+import com.asmj.marketplace.model.UserAccount;
+import com.asmj.marketplace.repository.UserAccountRepository;
+import java.security.Principal;
+import java.time.LocalDate;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class TutorEngagementController {
+ private final UserAccountRepository users; private final TutorEngagementService service; private final TutorStudentProfileRepository students; private final TutorConnectSettingsService settings;
+ public TutorEngagementController(UserAccountRepository u,TutorEngagementService s,TutorStudentProfileRepository st,TutorConnectSettingsService cfg){users=u;service=s;students=st;settings=cfg;}
+ private UserAccount account(Principal p){return users.findByEmailIgnoreCase(p.getName()).orElseThrow();}
+ private UserAccount customer(Principal p){UserAccount u=account(p);if(u.getRole()!=Role.ROLE_CUSTOMER)throw new IllegalStateException("Please sign in with a customer account.");return u;}
+ @GetMapping("/tutor-connect/enquiries") public String list(Principal p,Model m){UserAccount u=customer(p);m.addAttribute("parentEnquiries",service.parentList(u));m.addAttribute("tutorEnquiries",service.tutorList(u));return "tutor/enquiries";}
+ @PostMapping("/tutor-connect/enquiries") public String create(@RequestParam String tutorId,@RequestParam String studentId,@RequestParam String subject,@RequestParam String message,Principal p,RedirectAttributes ra){try{TutorEngagement e=service.enquire(customer(p),tutorId,studentId,subject,message);ra.addFlashAttribute("successMessage","Your enquiry has been sent securely.");return "redirect:/tutor-connect/enquiries/"+e.getId();}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());return "redirect:/tutor-connect/tutors";}}
+ @GetMapping("/tutor-connect/enquiries/{id}") public String detail(@PathVariable String id,Principal p,Model m){UserAccount u=customer(p);TutorEngagement e=service.findFor(u,id);m.addAttribute("engagement",e);m.addAttribute("isParent",u.getId().equals(e.getParentUserId()));m.addAttribute("students",students.findByGuardianUserIdOrderByCreatedAtDesc(u.getId()));return "tutor/enquiry-detail";}
+ @PostMapping("/tutor-connect/enquiries/{id}/messages") public String message(@PathVariable String id,@RequestParam String body,Principal p,RedirectAttributes ra){try{service.message(customer(p),id,body);}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/enquiries/"+id;}
+ @PostMapping("/tutor-connect/enquiries/{id}/demo") public String demo(@PathVariable String id,@RequestParam LocalDate demoDate,@RequestParam String demoTime,@RequestParam String demoMode,Principal p,RedirectAttributes ra){try{service.demo(customer(p),id,demoDate,demoTime,demoMode);ra.addFlashAttribute("successMessage","Demo request sent to tutor.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/enquiries/"+id;}
+ @PostMapping("/tutor-connect/enquiries/{id}/demo-decision") public String demoDecision(@PathVariable String id,@RequestParam boolean accept,Principal p,RedirectAttributes ra){try{service.demoDecision(customer(p),id,accept);ra.addFlashAttribute("successMessage",accept?"Demo request confirmed.":"Demo request declined.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/enquiries/"+id;}
+ @PostMapping("/tutor-connect/enquiries/{id}/agreement") public String agreement(@PathVariable String id,@RequestParam long monthlyFeeRupees,@RequestParam LocalDate startDate,@RequestParam String scheduleSummary,@RequestParam String agreementTerms,Principal p,RedirectAttributes ra){try{if(monthlyFeeRupees<1)throw new IllegalArgumentException("Enter a valid monthly fee.");service.propose(customer(p),id,Math.multiplyExact(monthlyFeeRupees,100L),startDate,scheduleSummary,agreementTerms);ra.addFlashAttribute("successMessage","Tuition proposal sent to parent.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/enquiries/"+id;}
+ @PostMapping("/tutor-connect/enquiries/{id}/accept") public String accept(@PathVariable String id,Principal p,RedirectAttributes ra){try{service.accept(customer(p),id);ra.addFlashAttribute("successMessage","Tuition agreement accepted and recorded.");}catch(RuntimeException ex){ra.addFlashAttribute("errorMessage",ex.getMessage());}return "redirect:/tutor-connect/enquiries/"+id;}
+}

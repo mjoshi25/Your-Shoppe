@@ -163,3 +163,21 @@ The Tutor Connect financial/compliance settings page uses the shared ASMJ Shoppe
 ### Testing status for Phases 3–4
 
 - Source-level checks and ZIP integrity only. Maven compilation, MongoDB integration, authorization tests, consent workflow browser tests and end-to-end tutor discovery tests have not been run in this environment. Run `mvn clean test` with Java 17 and test using separate parent accounts in a non-production environment.
+
+
+## Tutor Connect — Phases 5–6 (implemented source scope)
+
+This milestone adds parent-to-tutor enquiries, participant-only conversation threads, parent-requested demo scheduling, tutor tuition proposals, and parent acceptance of a tuition agreement. Engagement records are stored in MongoDB in `tutor_engagements`; messages are embedded in the engagement record. Parent and tutor access is checked against the authenticated account ID. Enquiries require a learner profile owned by the parent with the current guardian-consent version.
+
+The agreement records monthly tuition in paise, start date, schedule, terms, and the monthly commission rate/amount snapshot at the point the parent accepts the tutor proposal. The snapshot is not recalculated if the Admin setting changes later. This milestone does not collect tuition payments, create commission invoices/ledger entries, verify demo attendance, send external notifications, or integrate video meetings; those belong to later milestones.
+
+### New routes
+- `GET /tutor-connect/enquiries` — participant's enquiry list.
+- `POST /tutor-connect/enquiries` — parent creates an enquiry from the tutor directory.
+- `GET /tutor-connect/enquiries/{id}` — participant-only conversation and agreement view.
+- `POST /tutor-connect/enquiries/{id}/messages` — participant-only message.
+- `POST /tutor-connect/enquiries/{id}/demo` — parent requests a demo time.
+- `POST /tutor-connect/enquiries/{id}/agreement` — tutor proposes monthly tuition terms.
+- `POST /tutor-connect/enquiries/{id}/accept` — parent accepts the proposal.
+
+Both parent and tutor accounts currently use the existing customer account role; tutor identity is resolved through the approved Tutor Connect profile. All actions are protected by authenticated routes, participant ownership checks, and CSRF tokens in the forms. Keep Tutor Connect disabled until the full workflow, authorization and persistence tests are completed.
