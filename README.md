@@ -247,3 +247,14 @@ Source-level inspection and archive integrity only. Maven compilation, MongoDB u
 Phase 11 adds confidential agreement-participant safety report submission and an Admin review/status workflow. Admin routes are protected by the existing `/admin/**` ADMIN rule; customer portal safety routes are protected by CUSTOMER authorization. Reports are linked to accepted agreements and visible to the reporter and Admin. This is an initial case-intake workflow, not a complete safeguarding or emergency-response programme.
 
 Phase 12 readiness notes: the existing web application and shared backend remain the integration baseline. Android UI/API integration, device testing, payment partner onboarding, live classroom provider, independent security testing, and legal/CA review remain required before production. No production deployment is performed by this package.
+
+
+## Tutor Connect onboarding UI and document review patch (2026-12-09)
+
+- Tutor application and Admin tutor application pages now use the shared ASMJ Shoppe header and responsive marketplace styling.
+- Tutor document cards display the stored filename, upload status, and a link to open an uploaded identity/qualification file; missing files are explicitly shown.
+- Admin review shows the document filename, open link, or a missing-document warning. Document verification controls are hidden when the corresponding URL is absent.
+- Server-side verification now rejects attempts to verify a missing document, and tutor approval requires the identity URL plus its VERIFIED status and, when configured, the qualification URL plus its VERIFIED status.
+- Existing Cloudinary upload endpoints and stored TutorProfile URL/name fields are retained.
+- Build note: Maven was not installed in the editing environment, so no Maven compilation or application integration test was run. Deploy only to a staging environment first and test both uploads, open links, verification, and approval.
+- Privacy note: this patch retains the existing Cloudinary `uploadDocument` behavior and does not convert identity/qualification files to authenticated/private delivery. Before accepting real identity documents in production, configure a private authenticated delivery approach with access-controlled, short-lived viewing links and review retention/deletion controls.
