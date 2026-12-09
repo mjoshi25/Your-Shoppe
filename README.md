@@ -181,3 +181,38 @@ The agreement records monthly tuition in paise, start date, schedule, terms, and
 - `POST /tutor-connect/enquiries/{id}/accept` — parent accepts the proposal.
 
 Both parent and tutor accounts currently use the existing customer account role; tutor identity is resolved through the approved Tutor Connect profile. All actions are protected by authenticated routes, participant ownership checks, and CSRF tokens in the forms. Keep Tutor Connect disabled until the full workflow, authorization and persistence tests are completed.
+
+## Tutor Connect — Phases 7–8: monthly billing and commission workflow
+
+### Implemented source scope
+
+- Added `tutor_monthly_bills` records keyed by active agreement and billing month, with a unique compound index to prevent duplicate monthly invoices for the same agreement/period.
+- A parent can issue a monthly bill from the active agreement. The invoice snapshots the agreement's monthly tuition amount and commission rate/amount; it does not use later Admin rate changes.
+- Tutor can declare the amount actually received by direct UPI, bank transfer or cash and provide a UTR/reference or cash declaration note. A declaration is explicitly pending and is not treated as proof of receipt.
+- Parent must confirm or dispute each declaration. Confirmed partial payments accumulate against the monthly bill; commission obligation is recalculated on cumulative confirmed receipts using the original agreement commission snapshot. Disputes do not create a commission obligation for the disputed amount.
+- Tutor can submit a commission payment reference. The commission remains `AWAITING_ADMIN_VERIFICATION` until Admin checks the actual ASMJ receipt and verifies it. A rejected declaration returns to payable status.
+- All amounts are stored in integer paise. Percentage calculation uses decimal arithmetic and HALF_UP rounding.
+- Parent/tutor access is checked against the bill's participant account IDs. Admin commission review is protected by the existing `/admin/**` security rule.
+
+### Routes
+
+- `GET /tutor-connect/billing` — parent and tutor billing workspace.
+- `POST /tutor-connect/agreements/{id}/issue-bill` — issue an idempotent monthly bill from an active agreement.
+- `POST /tutor-connect/billing/{id}/declare-receipt` — tutor declares direct tuition receipt.
+- `POST /tutor-connect/billing/{id}/confirm` — parent confirms or disputes the declaration.
+- `POST /tutor-connect/billing/{id}/commission-paid` — tutor declares commission remittance.
+- `GET /admin/tutor-connect/commissions` — Admin review of commission remittance declarations.
+- `POST /admin/tutor-connect/commissions/{id}/verify` — Admin verifies or rejects actual receipt.
+
+### Explicit limitations — do not treat these as complete payment integrations
+
+- Online tuition checkout is NOT integrated. The online action is deliberately blocked with an explanatory message until an approved marketplace payment partner is selected, configured and integrated. No fake payment success, payment capture, split settlement or escrow is implemented.
+- Direct-payment declarations and parent confirmation are an auditable workflow, not independent bank verification. Operational dispute handling and evidence review are still needed.
+- Commission is tracked as a bill-level cumulative obligation. A full immutable transaction-level ledger, refund/reversal entries, chargebacks, settlement reconciliation files, tax invoices/GST treatment, reminders and aging/overdue enforcement remain pending.
+- Partial receipts are accumulated in the bill, but the current milestone stores only the latest declaration fields rather than a separate immutable installment history. Add a dedicated payment-event ledger before production.
+- Billing period issuance is initiated by the parent from an active agreement; scheduled automatic invoice generation is not included.
+- Payment-partner webhook signature verification, idempotency, partner settlement reconciliation and provider-specific sandbox/live testing are not included.
+
+### Testing status
+
+Source-level inspection and archive integrity only. Maven compilation, MongoDB unique-index behavior, controller security tests, Thymeleaf rendering, payment partner callbacks and end-to-end parent/tutor/admin workflows have not been run in this environment. Run `mvn clean test` with Java 17 and verify using separate non-production parent, tutor and admin accounts. Do not enable production payments or deploy until the payment partner and legal/tax review are complete.
