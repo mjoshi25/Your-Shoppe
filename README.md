@@ -131,3 +131,35 @@ The homepage and shared stylesheet are taken from the uploaded Remaining UI Rede
 
 ### Tutor Connect settings UI
 The Tutor Connect financial/compliance settings page uses the shared ASMJ Shoppe header and navigation and the marketplace admin panel/form styling. The settings fields, CSRF protection, paise conversion and module-disabled default are retained.
+
+
+## Tutor Connect — Phases 3 and 4 implementation
+
+### Phase 3: Parent/student profiles and guardian consent
+
+- Added `tutor_student_profiles`, separate from marketplace user accounts and tutor profiles.
+- Parent/guardian ownership is enforced using the authenticated customer account ID; student records cannot be read, edited or deleted by another account.
+- Parent-managed learner profile fields are minimised: display name, age band, grade, subjects, learning mode, city and PIN code. No student phone number, email or exact date of birth is collected.
+- A guardian relationship and affirmative consent checkbox are required before saving. The consent version and acceptance timestamp are recorded.
+- Parent can add, edit and delete their learner profiles.
+- Student management routes require `ROLE_CUSTOMER`.
+
+### Phase 4: Tutor discovery and matching filters
+
+- Added `/tutor-connect/tutors` with filters for subject, grade, home/online mode, city and PIN code.
+- Directory results are restricted to Admin-approved tutors with a current registration validity date and verified identity. Qualification verification is also required when the Admin setting requires it.
+- Public tutor cards do not expose tutor email, mobile number, street address or document URLs.
+- The directory is read-only and available only while Tutor Connect is enabled.
+- Added navigation entries for Find a tutor and Parent/student profiles under Learning and Explore all.
+
+### Phase 3–4 boundaries and outstanding items
+
+- The current consent record is a technical consent capture, not a substitute for a reviewed privacy notice, child-safety policy, guardian-verification process or legal review.
+- Guardian identity/authority is self-declared in this milestone; stronger verification and operational safeguards remain necessary before production.
+- Tutor search uses exact subject/grade/mode matching and city/PIN filters; it does not yet implement geospatial radius, ranking, availability calendars, recommendations or enquiry/contact workflows.
+- No student/tutor chat, booking, demo, contract, billing or payment workflow is included in Phases 3–4.
+- Phases 5–12 remain unimplemented in this package.
+
+### Testing status for Phases 3–4
+
+- Source-level checks and ZIP integrity only. Maven compilation, MongoDB integration, authorization tests, consent workflow browser tests and end-to-end tutor discovery tests have not been run in this environment. Run `mvn clean test` with Java 17 and test using separate parent accounts in a non-production environment.

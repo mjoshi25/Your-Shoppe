@@ -66,6 +66,8 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/chat/product/*").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/chat/*", "/chat/*/messages").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/chat/*/message").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/tutor-connect/tutors").permitAll()
+                .requestMatchers("/tutor-connect/students", "/tutor-connect/students/**").hasRole("CUSTOMER")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/emergency/requests", "/emergency/requests/**").hasRole("CUSTOMER")
                 .requestMatchers("/emergency/providers/**").hasRole("VENDOR")
