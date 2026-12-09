@@ -216,3 +216,27 @@ Both parent and tutor accounts currently use the existing customer account role;
 ### Testing status
 
 Source-level inspection and archive integrity only. Maven compilation, MongoDB unique-index behavior, controller security tests, Thymeleaf rendering, payment partner callbacks and end-to-end parent/tutor/admin workflows have not been run in this environment. Run `mvn clean test` with Java 17 and verify using separate non-production parent, tutor and admin accounts. Do not enable production payments or deploy until the payment partner and legal/tax review are complete.
+
+## Tutor Connect — Phases 9–10: classroom and learning management
+
+### Phase 9 source scope
+- Added agreement-scoped class session scheduling for active tutor-parent agreements.
+- Sessions capture title, description, start time, duration, mode and (for online classes) a validated HTTPS meeting-provider URL.
+- Parent and assigned tutor can view their sessions; only the assigned tutor can schedule sessions or mark attendance.
+- Online meeting links open the external provider in a new tab. Native video conferencing, recording, whiteboard, screen sharing and provider webhooks are not included; they require a selected provider and credentials.
+
+### Phase 10 source scope
+- Added tutor-published assignments, tests/assessments and learning-material entries.
+- Parents can submit text responses for assignments/tests; only the assigned tutor can grade and provide feedback.
+- Attendance states: PRESENT, ABSENT, LATE and EXCUSED.
+- Maximum marks and awarded marks are validated; submissions are linked to the active agreement and learner profile.
+- Learning resource links are HTTPS-only. File uploads, automatic quiz engine, report-card exports, notifications and analytics dashboards remain future work.
+
+### Access and safety boundaries
+- Classroom endpoints require an authenticated customer account; service-layer checks require the account to be the parent or tutor on the active agreement.
+- Only the assigned tutor can schedule sessions, mark attendance, publish work and grade submissions.
+- Only the linked parent account can submit learner work.
+- Student contact details are not added to classroom records.
+
+### Validation notes
+- ZIP archive integrity is checked when packaging. Maven compilation, MongoDB integration, browser rendering, real meeting-provider sessions and end-to-end role testing must be completed in the user's Java 17 test environment before deployment.
