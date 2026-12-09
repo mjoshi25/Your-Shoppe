@@ -50,10 +50,10 @@ public class TutorDiscoveryService {
             gradeMatches.add(Criteria.where("grades").regex("^" + Pattern.quote(requested) + "$", "i"));
             Integer classNumber = extractClassNumber(requested);
             if (classNumber != null) {
-                if (classNumber >= 1 && classNumber <= 5) gradeMatches.add(Criteria.where("grades").is("Class 1-5"));
-                else if (classNumber >= 6 && classNumber <= 8) gradeMatches.add(Criteria.where("grades").is("Class 6-8"));
-                else if (classNumber >= 9 && classNumber <= 10) gradeMatches.add(Criteria.where("grades").is("Class 9-10"));
-                else if (classNumber >= 11 && classNumber <= 12) gradeMatches.add(Criteria.where("grades").is("Class 11-12"));
+                if (classNumber >= 1 && classNumber <= 5) gradeMatches.add(Criteria.where("grades").regex("^Class\\s*1\\s*[-–—]\\s*5$", "i"));
+                else if (classNumber >= 6 && classNumber <= 8) gradeMatches.add(Criteria.where("grades").regex("^Class\\s*6\\s*[-–—]\\s*8$", "i"));
+                else if (classNumber >= 9 && classNumber <= 10) gradeMatches.add(Criteria.where("grades").regex("^Class\\s*9\\s*[-–—]\\s*10$", "i"));
+                else if (classNumber >= 11 && classNumber <= 12) gradeMatches.add(Criteria.where("grades").regex("^Class\\s*11\\s*[-–—]\\s*12$", "i"));
             }
             criteria.add(new Criteria().orOperator(gradeMatches.toArray(new Criteria[0])));
         }
@@ -103,7 +103,10 @@ public class TutorDiscoveryService {
     }
 
     private Integer extractClassNumber(String value) {
-        var matcher = Pattern.compile("(?i)^\\s*class\\s*(\\d{1,2})\\b.*$").matcher(value);
-        return matcher.matches() ? Integer.valueOf(matcher.group(1)) : null;
+        // Accept both "Class 4" and a bare numeric search such as "4".
+        var matcher = Pattern.compile("(?i)^\\s*(?:class\\s*)?(\\d{1,2})\\s*$").matcher(value);
+        if (!matcher.matches()) return null;
+        int number = Integer.parseInt(matcher.group(1));
+        return number >= 1 && number <= 12 ? number : null;
     }
 }
