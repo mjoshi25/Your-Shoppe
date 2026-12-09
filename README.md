@@ -1,29 +1,105 @@
 # ASMJ Shoppe
 
-Multi-vendor marketplace built with Java 17, Spring Boot, Thymeleaf, Spring Security and MongoDB. Product and advertisement media use Cloudinary.
+Spring Boot 3.5 / Java 17 / Thymeleaf / MongoDB Atlas marketplace application. The project includes shopping, vehicle rentals and other marketplace services, with web and Android clients sharing backend APIs.
 
-## Prerequisites
-- JDK 17
-- Maven 3.9+
-- MongoDB Atlas or a local MongoDB instance
+## Development setup
 
-## Configuration
-Configure secrets through environment variables; do not commit credentials. At minimum configure the MongoDB connection, Cloudinary credentials and the application bootstrap/admin settings required by your deployment. Review `src/main/resources/application.properties` for supported environment-variable names.
+- Java: 17
+- Maven: 3.9.x recommended
+- Database: MongoDB Atlas (or a compatible MongoDB instance)
+- Build: `mvn clean package`
+- Run locally: `mvn spring-boot:run`
 
-## Run locally (Windows PowerShell)
-```powershell
-mvn clean test
-mvn spring-boot:run
-```
-Open `http://localhost:8080`.
-
-## Build
-```powershell
-mvn clean package
-```
+Configure secrets and environment-specific values outside source control. Review `.env.example` and `src/main/resources/application.properties` before running. Never commit production credentials, JWT secrets, payment credentials or private document URLs.
 
 ## Deployment safety
-This repository is source code. Test locally and review configuration before deployment. Never deploy to the production Render service without explicit owner approval. Never commit MongoDB, Cloudinary, UPI, JWT or admin credentials.
 
-## Documentation
-Only current setup and essential operational references are retained in this repository. Historical phase notes and temporary fix logs are intentionally excluded from the source ZIP.
+- The supplied source is a development copy of the latest repository archive provided for this work.
+- Do not deploy directly to the production Render service until local build, regression tests and explicit release approval are complete.
+- Preserve the existing database and collection data. New collections should be additive.
+- Keep browser CSRF protection enabled. Mobile bearer-token endpoints use their existing dedicated security configuration.
+
+## Existing platform principles
+
+- Keep one Spring Boot backend and one MongoDB database for ASMJ Shoppe web and Android clients.
+- Reuse existing authentication and account infrastructure; do not create a second identity system.
+- Keep role permissions enforced on the server, not only hidden in the UI.
+- Preserve existing shopping, vendor, rental, driver, admin, advertising, commission and complaint workflows when extending the platform.
+- Store money as integer minor units (paise for INR) and record currency, transaction references, timestamps and audit history.
+- Never mark a payment successful based only on a client-side callback. Verify payment-partner webhooks server-side.
+
+## ASMJ Tutor Connect – approved business requirements
+
+Tutor Connect is a new teaching marketplace module within ASMJ Shoppe, available through both the website and Android application using the shared backend.
+
+### Business model
+
+1. Teachers pay an Admin-configurable registration fee. Registration validity is configurable.
+2. ASMJ charges an Admin-configurable percentage commission on eligible monthly tuition fees.
+3. Parents can pay monthly tuition either:
+   - Online through an appropriately authorised payment partner and its supported marketplace settlement arrangement; or
+   - Directly to the teacher by UPI, cash or bank transfer.
+4. For direct payments, the teacher declares the amount received, the parent can confirm or dispute it, and ASMJ records a separate commission receivable from the teacher. A declaration or screenshot alone must not be treated as conclusive proof.
+5. For online payments, payment success must be verified from the payment partner's server-side notification/API. The partner must support the required marketplace collection and settlement arrangement.
+6. Registration fees and tuition commissions are separate financial obligations. Paying the registration fee does not settle future monthly commission.
+7. No paid lead-unlocking or compulsory coin system is part of the approved model.
+8. Teaching modes include home tutoring and online tutoring.
+
+### Financial controls
+
+- Registration fee, validity, default monthly commission, due day, grace period and supported payment methods are configurable by Admin.
+- Commission rates must be snapshotted on accepted tutor-student agreements/billing periods. Changing a default must not rewrite historical invoices or settled transactions.
+- Support partial payments, refunds, reversals, disputed declarations, commission adjustments and reconciliation.
+- Maintain separate ledgers/records for registration fees, tuition invoices, tuition payments, commission receivables, commission payments, partner fees, refunds and settlements.
+- Do not implement an independent escrow or payment aggregation service. Use a suitable authorised payment partner and obtain legal/compliance review for the actual funds flow.
+- A disputed commission must be reviewable and must not automatically be treated as deliberate non-payment.
+
+### Safety and compliance design
+
+- Require Admin tutor approval before public discoverability by default.
+- Track identity verification separately from qualification verification; do not show a verified badge until the relevant checks are completed.
+- Design parent/guardian accounts and consent controls for underage learners.
+- Minimise student data, restrict tutor access to assigned students, protect teaching documents, log access and support applicable retention/deletion requests.
+- Provide reporting, grievance, cancellation, refund and dispute processes.
+- Obtain Indian legal and CA review for applicable DPDP requirements, consumer/e-commerce obligations, RBI payment-partner/funds-flow requirements, GST, invoicing and tutor contractual arrangements before launch. Technical implementation does not itself certify legal compliance.
+
+## Tutor Connect implementation status
+
+### Foundation checkpoint included in this source
+
+- Additive MongoDB settings document: `tutor_connect_settings`.
+- Admin settings page: `/admin/tutor-connect/settings`.
+- Admin-only access is inherited from the existing `/admin/**` security rule.
+- Configurable registration fee (stored in paise), registration validity, default monthly commission, due day, grace period, online/direct payment toggles, tutor approval requirement, qualification verification requirement and policy version.
+- Validation prevents negative registration fees, invalid percentage/dates, and disabling both payment methods.
+- Settings default to disabled so the module is not publicly activated by this foundation checkpoint.
+
+### Not yet implemented
+
+Tutor onboarding, registration-fee payment integration, student/parent profiles and consent capture, tutor discovery, enquiries, tutor-student agreements, monthly invoices, online payment-partner integration, direct-payment declaration/parent confirmation, commission invoicing and collection, online classroom, attendance, assignments, reviews, complaints, Android screens and full Admin operations remain future implementation phases. Do not describe these as available until built and tested.
+
+## Tutor Connect planned phases
+
+1. Foundation, roles/permissions, master data and financial configuration.
+2. Tutor onboarding, registration fee workflow, identity and qualification verification.
+3. Student/parent onboarding and guardian consent.
+4. Tutor profiles, discovery, filters and matching.
+5. Enquiries, proposals, chat and demo bookings.
+6. Tutor-student agreements, schedules, fees and terms acceptance.
+7. Monthly billing and both tuition payment routes.
+8. Commission statements, direct commission collection, partner reconciliation and settlements.
+9. Online classroom, video integration, whiteboard and file sharing.
+10. Attendance, assignments, tests and progress reports.
+11. Admin operations, safety, complaints, refunds, audit and compliance reporting.
+12. Android integration, cross-platform testing and production launch readiness.
+
+## Release checklist
+
+- Run `mvn clean package` with Java 17.
+- Test existing customer, vendor, admin and driver workflows.
+- Test homepage, product catalogue, cart, checkout and rental flows.
+- Test mobile API login and protected API behavior.
+- Test new Tutor Connect Admin settings, validation, CSRF and persistence against a non-production database.
+- Confirm no secrets or production data are included in the archive.
+- Complete legal, tax and payment-partner review before enabling Tutor Connect or collecting payments.
+- Obtain explicit approval before deploying to production.
