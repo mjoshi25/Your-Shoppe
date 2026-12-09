@@ -1,58 +1,99 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Tutor Connect Settings | ASMJ Shoppe</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css(v=58)}">
   <style>
-    .tc-wrap{max-width:980px;margin:28px auto;padding:0 16px}.tc-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 8px 24px rgba(15,23,42,.05)}
-    .tc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tc-field label{display:block;font-weight:650;margin-bottom:6px}.tc-field input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px}.tc-muted{color:#64748b;font-size:.92rem}.tc-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.tc-btn{background:#172554;color:#fff;border:0;border-radius:9px;padding:12px 20px;font-weight:700;cursor:pointer}
-    @media(max-width:640px){.tc-grid{grid-template-columns:1fr}.tc-card{padding:16px}}
+    .tutor-settings-page{max-width:1120px;margin:clamp(28px,4vw,54px) auto;padding:0 24px 56px}
+    .tutor-settings-page .eyebrow{color:var(--asmj-purple,#541477);font-size:11px;font-weight:800;letter-spacing:.12em}
+    .tutor-settings-page h1{margin:8px 0;color:#321047;font-size:clamp(27px,3.5vw,38px);letter-spacing:-.035em}
+    .tutor-settings-intro{max-width:820px;color:#756b7c;line-height:1.7;margin:0 0 22px}
+    .tutor-settings-section{margin:18px 0;padding:clamp(17px,2.3vw,26px);border:1px solid var(--shop-border,#eee5f0);border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(53,16,79,.045)}
+    .tutor-settings-section h2{margin:0 0 18px;color:#3b174d;font-size:19px}
+    .tutor-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+    .tutor-settings-field{display:grid;gap:7px;min-width:0;color:#5c4a64;font-size:12px;font-weight:800}
+    .tutor-settings-field input{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #d9d2e1;border-radius:10px;background:#fff;color:#292331;font:inherit;font-size:14px;font-weight:500}
+    .tutor-settings-help{margin:7px 0 0;color:#817487;font-size:12px;font-weight:400;line-height:1.6}
+    .tutor-settings-checks{display:grid;gap:13px}
+    .tutor-settings-check{display:flex;align-items:flex-start;gap:11px;margin:0;color:#51445b;font-size:13px;line-height:1.55;font-weight:650}
+    .tutor-settings-check input{width:18px;height:18px;min-width:18px;margin:2px 0 0;accent-color:var(--asmj-purple,#541477)}
+    .tutor-settings-check strong{display:block;color:#3b174d;font-size:13px}
+    .tutor-settings-check small{display:block;margin-top:3px;color:#817487;font-size:12px;font-weight:400;line-height:1.55}
+    .tutor-settings-actions{display:flex;justify-content:flex-end;margin-top:22px}
+    @media(max-width:640px){.tutor-settings-page{padding:0 14px 38px}.tutor-settings-grid{grid-template-columns:1fr}.tutor-settings-section{padding:17px;border-radius:14px}.tutor-settings-actions .btn{width:100%}}
   </style>
 </head>
 <body>
-<div class="tc-wrap">
-  <p><a th:href="@{/admin/dashboard}">← Admin Dashboard</a> · <a th:href="@{/admin/tutor-connect/applications}">Review tutor applications</a></p>
-  <h1>Tutor Connect – Financial & Compliance Settings</h1>
-  <p class="tc-muted">Configure registration charges, monthly commission and supported payment routes. Saving these settings does not activate payment collection or publish Tutor Connect.</p>
-  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-  <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="tutor-settings-page">
+  <div class="eyebrow">MARKETPLACE ADMIN · LEARNING</div>
+  <h1>Tutor Connect settings</h1>
+  <p class="tutor-settings-intro">Configure tutor onboarding, registration charges, monthly commission and supported tuition payment routes. Saving these settings does not activate payment collection or publish Tutor Connect.</p>
+
+  <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
+
   <form method="post" th:action="@{/admin/tutor-connect/settings}" th:object="${settings}">
     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-    <section class="tc-card">
-      <h2>Module availability</h2>
-      <label class="tc-check"><input type="checkbox" th:field="*{enabled}"> <span><strong>Enable Tutor Connect</strong><br><span class="tc-muted">Keep disabled until onboarding, payment, safety and legal reviews are completed.</span></span></label>
-      <label class="tc-check"><input type="checkbox" th:field="*{tutorApprovalRequired}"> <span>Require Admin approval before tutor profiles become searchable</span></label>
-      <label class="tc-check"><input type="checkbox" th:field="*{qualificationVerificationRequired}"> <span>Require qualification verification before displaying a verified qualification badge</span></label>
+
+    <section class="tutor-settings-section">
+      <h2>Module availability &amp; approval</h2>
+      <div class="tutor-settings-checks">
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{enabled}"><span><strong>Enable Tutor Connect</strong><small>Keep disabled until onboarding, payment, child-safety and legal reviews are completed.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{tutorApprovalRequired}"><span><strong>Require Admin approval</strong><small>Tutor profiles must be approved before they become searchable.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{qualificationVerificationRequired}"><span><strong>Require qualification verification</strong><small>Display a verified qualification badge only after the required checks are complete.</small></span></label>
+      </div>
     </section>
-    <section class="tc-card">
+
+    <section class="tutor-settings-section">
       <h2>Teacher registration fee</h2>
-      <div class="tc-grid">
-        <div class="tc-field"><label>Registration fee (₹)</label><input type="number" min="0" step="0.01" name="registrationFeeRupees" id="registrationFeeRupees" value="0" inputmode="decimal"><p class="tc-muted">This screen stores the fee in paise. Enter rupees; conversion happens in the browser before submission.</p></div>
-        <div class="tc-field"><label>Registration validity (days)</label><input type="number" min="1" max="3650" th:field="*{registrationValidityDays}" required></div>
+      <div class="tutor-settings-grid">
+        <label class="tutor-settings-field">Registration fee (₹)
+          <input type="number" min="0" step="0.01" name="registrationFeeRupees" id="registrationFeeRupees" value="0" inputmode="decimal">
+          <span class="tutor-settings-help">Enter the amount in rupees. The application stores it in paise.</span>
+        </label>
+        <label class="tutor-settings-field">Registration validity (days)
+          <input type="number" min="1" max="3650" th:field="*{registrationValidityDays}" required>
+        </label>
       </div>
       <input type="hidden" th:field="*{teacherRegistrationFeePaise}" id="teacherRegistrationFeePaise">
     </section>
-    <section class="tc-card">
+
+    <section class="tutor-settings-section">
       <h2>Monthly tuition commission</h2>
-      <div class="tc-grid">
-        <div class="tc-field"><label>Default commission (%)</label><input type="number" min="0" max="100" step="0.01" th:field="*{defaultMonthlyCommissionPercent}" required></div>
-        <div class="tc-field"><label>Policy version</label><input type="text" th:field="*{policyVersion}" maxlength="40" required></div>
-        <div class="tc-field"><label>Commission due day (1–28)</label><input type="number" min="1" max="28" th:field="*{commissionDueDay}" required></div>
-        <div class="tc-field"><label>Grace period (days)</label><input type="number" min="0" max="60" th:field="*{commissionGraceDays}" required></div>
+      <div class="tutor-settings-grid">
+        <label class="tutor-settings-field">Default commission (%)
+          <input type="number" min="0" max="100" step="0.01" th:field="*{defaultMonthlyCommissionPercent}" required>
+        </label>
+        <label class="tutor-settings-field">Policy version
+          <input type="text" th:field="*{policyVersion}" maxlength="40" required>
+        </label>
+        <label class="tutor-settings-field">Commission due day (1–28)
+          <input type="number" min="1" max="28" th:field="*{commissionDueDay}" required>
+        </label>
+        <label class="tutor-settings-field">Grace period (days)
+          <input type="number" min="0" max="60" th:field="*{commissionGraceDays}" required>
+        </label>
       </div>
-      <p class="tc-muted">Commission rates must be snapshotted on accepted tuition agreements. Changing this default must not rewrite historical invoices.</p>
+      <p class="tutor-settings-help">Commission rates must be snapshotted on accepted tuition agreements. Changing this default must not rewrite historical invoices.</p>
     </section>
-    <section class="tc-card">
+
+    <section class="tutor-settings-section">
       <h2>Monthly tuition payment methods</h2>
-      <label class="tc-check"><input type="checkbox" th:field="*{onlinePaymentsEnabled}"> <span><strong>Online payments through an authorised payment partner</strong><br><span class="tc-muted">Enable only after the partner confirms marketplace collection and settlement support.</span></span></label>
-      <label class="tc-check"><input type="checkbox" th:field="*{directPaymentsEnabled}"> <span><strong>Direct payment to teacher</strong><br><span class="tc-muted">Requires teacher declaration, parent confirmation, evidence/reference handling and separate commission collection.</span></span></label>
+      <div class="tutor-settings-checks">
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{onlinePaymentsEnabled}"><span><strong>Online payments through an authorised payment partner</strong><small>Enable only after the partner confirms marketplace collection and settlement support.</small></span></label>
+        <label class="tutor-settings-check"><input type="checkbox" th:field="*{directPaymentsEnabled}"><span><strong>Direct payment to teacher</strong><small>Requires teacher declaration, parent confirmation, evidence/reference handling and separate commission collection.</small></span></label>
+      </div>
     </section>
-    <button class="tc-btn" type="submit" onclick="return prepareTutorFee()">Save settings</button>
+
+    <div class="tutor-settings-actions"><button class="btn primary" type="submit" onclick="return prepareTutorFee()">Save settings</button></div>
   </form>
-</div>
+</main>
 <script>
-function prepareTutorFee(){const rupees=Number(document.getElementById('registrationFeeRupees').value||0);if(!Number.isFinite(rupees)||rupees<0){alert('Enter a valid non-negative registration fee.');return false;}document.getElementById('teacherRegistrationFeePaise').value=Math.round(rupees*100);return true;}
+function prepareTutorFee(){const input=document.getElementById('registrationFeeRupees');const rupees=Number(input.value||0);if(!Number.isFinite(rupees)||rupees<0){alert('Enter a valid non-negative registration fee.');input.focus();return false;}document.getElementById('teacherRegistrationFeePaise').value=Math.round(rupees*100);return true;}
 document.addEventListener('DOMContentLoaded',()=>{const paise=Number(document.getElementById('teacherRegistrationFeePaise').value||0);document.getElementById('registrationFeeRupees').value=(paise/100).toFixed(2);});
 </script>
-</body></html>
+</body>
+</html>

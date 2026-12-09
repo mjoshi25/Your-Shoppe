@@ -128,3 +128,6 @@ Testing status for this ZIP: archive integrity and source-level inspection only.
 ## UI reference merge – 9 December 2026
 
 The homepage and shared stylesheet are taken from the uploaded Remaining UI Redesign reference. The Phase 2 Tutor Connect backend, templates, admin settings and application-review workflows are retained from the Tutor Connect Phase 2 source. Tutor Connect is linked from Learning and Explore all, and from the homepage Learning card. Its application route is `/tutor-connect/apply`; the module remains subject to the existing Admin enablement setting. This merge does not implement Tutor Connect Phases 3–12.
+
+### Tutor Connect settings UI
+The Tutor Connect financial/compliance settings page uses the shared ASMJ Shoppe header and navigation and the marketplace admin panel/form styling. The settings fields, CSRF protection, paise conversion and module-disabled default are retained.
