@@ -125,9 +125,6 @@ Important boundaries:
 Testing status for this ZIP: archive integrity and source-level inspection only. Maven compilation, unit/integration tests, MongoDB persistence, Cloudinary upload, browser rendering and end-to-end workflows have not been run in this environment. Run `mvn clean test` and manually test with a non-production account before deployment.
 
 
-## Navigation regression correction (December 2026)
+## UI reference merge – 9 December 2026
 
-- Restored an explicit **Connect to a service** entry in the Services navigation and homepage discovery card.
-- Expanded Rentals navigation with **Vehicle rental** and **Find a vehicle with driver** entries; customer accounts also receive a direct My rental bookings shortcut.
-- Added direct Vehicle rental discovery to Explore all.
-- These links reuse existing `/services`, `/rentals`, and `/customer/rentals` routes; no replacement booking or service workflow was introduced.
+The homepage and shared stylesheet are taken from the uploaded Remaining UI Redesign reference. The Phase 2 Tutor Connect backend, templates, admin settings and application-review workflows are retained from the Tutor Connect Phase 2 source. Tutor Connect is linked from Learning and Explore all, and from the homepage Learning card. Its application route is `/tutor-connect/apply`; the module remains subject to the existing Admin enablement setting. This merge does not implement Tutor Connect Phases 3–12.

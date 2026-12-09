@@ -8,21 +8,27 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Discover products from independent vendors across India with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=57)}"></head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Discover products from independent vendors across India with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=90)}"></head>
 <body class="landing-page"><header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content" tabindex="-1" class="home-redesign">
   <div th:if="${successMessage != null}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage != null}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
   <section class="market-hero">
     <div class="market-hero-inner">
-      <div class="market-hero-copy"><div class="eyebrow hero-kicker"><span class="live-dot"></span> THE MARKETPLACE THAT BRINGS BUSINESSES CLOSER</div>
-        <h1>Good finds.<br><span>Great local stories.</span></h1>
-        <p>Discover products from independent sellers across India. Shop confidently, connect directly with vendors and choose convenient delivery or pickup.</p>
-        <div class="market-hero-actions"><a class="btn market-primary" th:href="@{/products}">Explore the marketplace <span aria-hidden="true">→</span></a><a class="btn market-secondary" th:href="@{/register}">Start selling</a><a class="btn market-secondary" href="#contact-query">Contact us</a></div>
+      <div class="market-hero-copy"><div class="eyebrow hero-kicker"><span class="live-dot"></span> YOUR EVERYDAY MARKETPLACE, ALL IN ONE PLACE</div>
+        <h1>Shop local.<br><span>Discover more.</span></h1>
+        <p>Explore products from independent sellers, discover advertised shops and book vehicles with drivers. One convenient marketplace for everyday needs.</p>
+        <div class="market-hero-actions"><a class="btn market-primary" th:href="@{/products}">Shop products <span aria-hidden="true">→</span></a><a class="btn market-secondary" th:href="@{/register}">Start selling</a><a class="btn market-secondary" href="#contact-query">Contact us</a></div>
         <div class="market-trust-row"><span>✓ Vendor-reviewed marketplace</span><span>✓ Flexible fulfilment</span><span>✓ Direct seller connection</span></div>
       </div>
       <div class="market-hero-visual" aria-label="Shopping bags and marketplace illustration"><div class="hero-glow"></div><div class="hero-product-tile tile-back"><span>DISCOVER</span><b>Everyday<br>essentials</b><i>✦</i></div><div class="hero-product-tile tile-front"><div class="hero-bag-art">🛍️</div><strong>Shop across India</strong><small>Find something you love</small><div class="hero-mini-tags"><span>Local finds</span><span>New favourites</span></div></div><div class="hero-float hero-float-top">✦ Independent sellers</div><div class="hero-float hero-float-bottom">♡ Made for easy shopping</div></div>
     </div>
   </section>
+  <nav class="market-quick-links" aria-label="Popular marketplace destinations">
+    <a th:href="@{/products}"><span>🛍️</span><b>Shop products</b><small>Explore the catalogue</small></a>
+    <a th:href="@{/shops}"><span>🏬</span><b>Discover shops</b><small>Meet participating sellers</small></a>
+    <a th:href="@{/rentals}"><span>🚗</span><b>Vehicle rentals</b><small>Travel with a driver</small></a>
+    <a th:href="@{/services}"><span>🧰</span><b>Book services</b><small>Find local professionals</small></a>
+  </nav>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_HERO']})}"></div>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_CARD']})}"></div>
   <form class="ad-pin-filter" method="get" th:action="@{/ads/target-pin}"><label for="adTargetPin">See local promotions</label><input id="adTargetPin" name="pinCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter PIN code" th:value="${adTargetPin}"><button class="btn btn-small ad-pin-apply" type="submit">Apply PIN</button></form>
@@ -33,10 +39,10 @@
     </div>
     <div class="superapp-grid grouped-discovery-grid">
       <article class="superapp-card superapp-purple"><span class="superapp-icon">🛍️</span><div class="superapp-card-copy"><strong>Shop</strong><small>Products, wholesale suppliers and pre-owned finds</small><nav aria-label="Shop links"><a th:href="@{/products}">Explore products</a><a th:href="@{/wholesale}">Wholesale &amp; B2B</a><a th:href="@{/classifieds}">Classifieds</a></nav></div></article>
-      <article class="superapp-card superapp-teal"><span class="superapp-icon">🧰</span><div class="superapp-card-copy"><strong>Services</strong><small>Local businesses, experts and essential help</small><nav aria-label="Services links"><a th:href="@{/services}">Connect to a service</a><a th:href="@{/services}">Services &amp; appointments</a><a th:href="@{/businesses}">Business directory</a><a th:href="@{/freelancers}">Professionals</a><a th:href="@{/delivery}">Local delivery</a><a th:href="@{/emergency}">Emergency assistance</a></nav></div></article>
+      <article class="superapp-card superapp-teal"><span class="superapp-icon">🧰</span><div class="superapp-card-copy"><strong>Services</strong><small>Local businesses, experts and essential help</small><nav aria-label="Services links"><a th:href="@{/services}">Book a service</a><a th:href="@{/businesses}">Business directory</a><a th:href="@{/freelancers}">Professionals</a><a th:href="@{/delivery}">Local delivery</a><a th:href="@{/emergency}">Emergency assistance</a></nav></div></article>
       <article class="superapp-card superapp-blue"><span class="superapp-icon">💼</span><div class="superapp-card-copy"><strong>Careers</strong><small>Find opportunities or hire skilled candidates</small><nav aria-label="Careers links"><a th:href="@{/jobs}">Find jobs</a><a th:href="@{/employer/register}">Hire candidates</a></nav></div></article>
-      <article class="superapp-card superapp-violet"><span class="superapp-icon">📚</span><div class="superapp-card-copy"><strong>Learning</strong><small>Build skills and discover experiences</small><nav aria-label="Learning links"><a th:href="@{/courses}">Courses &amp; training</a><a th:href="@{/events}">Events &amp; workshops</a></nav></div></article>
-      <article class="superapp-card superapp-orange"><span class="superapp-icon">🚗</span><div class="superapp-card-copy"><strong>Rentals</strong><small>Explore vehicles with drivers for your journey</small><nav aria-label="Rental links"><a th:href="@{/rentals}">Vehicle rental</a><a th:href="@{/rentals}">Find a vehicle with driver</a></nav></div></article>
+      <article class="superapp-card superapp-violet"><span class="superapp-icon">📚</span><div class="superapp-card-copy"><strong>Learning</strong><small>Build skills and discover experiences</small><nav aria-label="Learning links"><a th:href="@{/courses}">Courses &amp; training</a><a th:href="@{/events}">Events &amp; workshops</a><a th:href="@{/tutor-connect/apply}">Find or become a tutor</a></nav></div></article>
+      <article class="superapp-card superapp-orange"><span class="superapp-icon">🚗</span><div class="superapp-card-copy"><strong>Rentals</strong><small>Explore vehicles with drivers for your journey</small><nav aria-label="Rental links"><a th:href="@{/rentals}">Explore rentals</a></nav></div></article>
       <article class="superapp-card superapp-gold"><span class="superapp-icon">✨</span><div class="superapp-card-copy"><strong>Explore all</strong><small>Discover every part of the ASMJ Shoppe network</small><nav aria-label="Explore all links"><a th:href="@{/products}">Browse marketplace</a><a href="#contact-query">Contact ASMJ Shoppe</a></nav></div></article>
     </div>
   </section>
