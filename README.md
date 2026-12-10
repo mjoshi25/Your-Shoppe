@@ -265,3 +265,10 @@ Phase 12 readiness notes: the existing web application and shared backend remain
 The tutor directory now provides separate parent actions to send an enquiry, request a demo class, or submit a tuition booking request. Demo and booking requests create a private parent-tutor engagement and redirect to its detail page. The engagement page shows demo status, booking schedule/status, tutor proposal and parent acceptance. The mobile REST facade exposes the corresponding booking-request endpoint; this repository archive does not contain the Android application source, so Android UI changes are not included here.
 
 Booking requests are requests only: no payment is collected at request time. The tutor must submit the monthly fee and agreement proposal, and the parent must accept it before the engagement becomes active. The current weekly schedule conflict check is an application-level check, not an atomic reservation lock; concurrent requests should be protected with a transactional/unique-slot strategy before high-volume production use.
+
+## Tutor Connect online classroom update
+- Tutor-confirmed online demo requests receive a unique Jitsi room URL. Parent and tutor can join from the protected enquiry page after signing in.
+- Online class sessions scheduled by the assigned tutor receive a unique Jitsi room URL automatically. Parent and tutor join through participant-checked application routes.
+- Jitsi recording is not enabled or implemented.
+- Jitsi public-domain rooms are random, unguessable room names; the application checks participant access before redirecting, but the public Jitsi room itself is not authenticated with Jitsi JWT. Treat the room URL as a bearer secret and do not share it outside the booked participants. Production should use a secured Jitsi deployment/JWT authentication before sensitive sessions.
+- No live Jitsi, MongoDB, browser, Maven or Android device test was performed in this source package.

@@ -25,6 +25,7 @@ public class TutorEngagement {
  private String demoTime;
  private String demoMode;
  private String demoStatus="NOT_REQUESTED";
+ private String demoMeetingUrl;
  private long monthlyFeePaise;
  private double commissionPercentSnapshot;
  private long monthlyCommissionPaise;
@@ -58,6 +59,7 @@ public class TutorEngagement {
  public String getDemoTime(){return demoTime;} public void setDemoTime(String v){demoTime=v;}
  public String getDemoMode(){return demoMode;} public void setDemoMode(String v){demoMode=v;}
  public String getDemoStatus(){return demoStatus;} public void setDemoStatus(String v){demoStatus=v;}
+ public String getDemoMeetingUrl(){return demoMeetingUrl;} public void setDemoMeetingUrl(String v){demoMeetingUrl=v;}
  public long getMonthlyFeePaise(){return monthlyFeePaise;} public void setMonthlyFeePaise(long v){monthlyFeePaise=v;}
  public double getCommissionPercentSnapshot(){return commissionPercentSnapshot;} public void setCommissionPercentSnapshot(double v){commissionPercentSnapshot=v;}
  public long getMonthlyCommissionPaise(){return monthlyCommissionPaise;} public void setMonthlyCommissionPaise(long v){monthlyCommissionPaise=v;}
