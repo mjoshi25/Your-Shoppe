@@ -1,6 +1,57 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::section})}"><section class="container py-4">
-<div class="page-heading"><p class="eyebrow">ASMJ TUTOR CONNECT · PHASES 9–10</p><h1>My Classroom</h1><p class="text-muted">Your classes, meeting links and learning activities in one place.</p></div>
-<div th:if="${closed}" class="alert alert-info">Tutor Connect is currently unavailable.</div><div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="alert alert-warning" th:text="${errorMessage}"></div>
-<div class="card p-3 mb-4"><h2 class="h5">Active tuition agreements</h2><p class="text-muted small">Classroom access is restricted to the parent/guardian and tutor named on each active agreement.</p><div th:if="${#lists.isEmpty(agreements)}" class="text-muted">No active tuition agreements are available.</div><div class="table-responsive"><table class="table"><thead><tr><th>Learner</th><th>Subject</th><th>Monthly tuition</th><th>Schedule</th><th></th></tr></thead><tbody><tr th:each="a:${agreements}"><td th:text="${a.studentDisplayName}"></td><td th:text="${a.subject}"></td><td th:text="${'₹'+#numbers.formatDecimal(a.monthlyFeePaise/100.0,1,2)}"></td><td th:text="${a.scheduleSummary}"></td><td><a class="btn btn-sm btn-primary" th:href="@{/tutor-connect/classroom/agreements/{id}(id=${a.id})}">View classroom</a></td></tr></tbody></table></div></div>
-<div class="row g-3"><div class="col-lg-6"><div class="card p-3 h-100"><h2 class="h5">Upcoming classes</h2><div th:if="${#lists.isEmpty(sessions)}" class="text-muted">No class sessions scheduled yet.</div><div class="border-bottom py-2" th:each="s:${sessions}"><strong th:text="${s.title}"></strong><div class="small text-muted" th:text="${s.studentDisplayName+' · '+s.startsAt+' · '+s.mode}"></div><a th:if="${s.meetingUrl!=null}" th:href="@{/tutor-connect/classroom/sessions/{id}/join(id=${s.id})}" target="_blank" rel="noopener noreferrer">Join classroom</a><span class="badge bg-light text-dark" th:text="${s.status}"></span></div></div></div><div class="col-lg-6"><div class="card p-3 h-100"><h2 class="h5">Assignments, tests &amp; materials</h2><div th:if="${#lists.isEmpty(tasks)}" class="text-muted">No learning items published yet.</div><div class="border-bottom py-2" th:each="t:${tasks}"><strong th:text="${t.title}"></strong><div class="small text-muted" th:text="${t.studentDisplayName+' · '+t.type+' · Due '+t.dueDate}"></div><a th:if="${t.resourceUrl!=null}" th:href="${t.resourceUrl}" target="_blank" rel="noopener noreferrer">Open learning resource</a></div></div></div></div>
-</section></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{fragments/layout :: layout(~{::section})}">
+<section class="tutor-classroom-page">
+  <header class="tutor-classroom-hero">
+    <div class="tutor-classroom-hero-copy">
+      <span class="tutor-classroom-eyebrow">ASMJ TUTOR CONNECT</span>
+      <h1>My Classroom</h1>
+      <p>Everything for your tuition, from class schedules to learning progress.</p>
+    </div>
+    <div class="tutor-classroom-hero-mark" aria-hidden="true">学</div>
+  </header>
+
+  <div th:if="${closed}" class="alert alert-info">Tutor Connect is currently unavailable.</div>
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-warning" th:text="${errorMessage}"></div>
+
+  <section class="tutor-classroom-section" aria-labelledby="agreements-title">
+    <div class="tutor-section-heading">
+      <div><span class="tutor-section-kicker">YOUR TUITION</span><h2 id="agreements-title">Active tuition agreements</h2><p>Choose an agreement to open its classroom and manage learning.</p></div>
+      <span class="tutor-count-pill" th:text="|${#lists.size(agreements)} active|">0 active</span>
+    </div>
+    <div th:if="${#lists.isEmpty(agreements)}" class="tutor-empty-state">
+      <span class="tutor-empty-icon" aria-hidden="true">▤</span><h3>No active agreements yet</h3><p>When a tuition agreement is accepted, it will appear here.</p>
+      <a class="tutor-action-link" th:href="@{/tutor-connect/enquiries}">View tutor requests <span aria-hidden="true">→</span></a>
+    </div>
+    <div th:unless="${#lists.isEmpty(agreements)}" class="tutor-agreement-grid">
+      <article class="tutor-agreement-card" th:each="a:${agreements}">
+        <div class="tutor-agreement-card-top"><span class="tutor-subject-icon" aria-hidden="true">✎</span><span class="tutor-active-label"><i></i> Active</span></div>
+        <div class="tutor-agreement-main"><span class="tutor-card-label">LEARNER</span><h3 th:text="${a.studentDisplayName}">Learner</h3><p th:text="${a.subject}">Subject</p></div>
+        <div class="tutor-agreement-details">
+          <div><span>Monthly tuition</span><strong th:text="${'₹'+#numbers.formatDecimal(a.monthlyFeePaise/100.0,1,2)}">₹0.00</strong></div>
+          <div><span>Class schedule</span><strong th:text="${a.scheduleSummary}">Schedule</strong></div>
+        </div>
+        <a class="tutor-primary-action" th:href="@{/tutor-connect/classroom/agreements/{id}(id=${a.id})}">Open classroom <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+    <p class="tutor-privacy-note"><span aria-hidden="true">🔒</span> Classroom access is limited to the parent/guardian and tutor named on each agreement.</p>
+  </section>
+
+  <div class="tutor-learning-grid">
+    <section class="tutor-classroom-section tutor-learning-panel" aria-labelledby="upcoming-title">
+      <div class="tutor-section-heading compact"><div><span class="tutor-section-kicker">STAY ON TRACK</span><h2 id="upcoming-title">Upcoming classes</h2><p>Your next scheduled learning sessions.</p></div><span class="tutor-section-symbol" aria-hidden="true">◷</span></div>
+      <div th:if="${#lists.isEmpty(sessions)}" class="tutor-panel-empty"><span aria-hidden="true">◷</span><strong>No classes scheduled</strong><p>Scheduled sessions will appear here with their date and joining option.</p></div>
+      <article class="tutor-session-item" th:each="s:${sessions}">
+        <div class="tutor-session-date-icon" aria-hidden="true">▣</div><div class="tutor-session-copy"><strong th:text="${s.title}">Class title</strong><span th:text="${s.studentDisplayName+' · '+s.startsAt}">Learner · Date</span><small th:text="${s.mode+' · '+s.status}">Online · Scheduled</small></div>
+        <a class="tutor-small-action" th:if="${s.meetingUrl!=null}" th:href="@{/tutor-connect/classroom/sessions/{id}/join(id=${s.id})}" target="_blank" rel="noopener noreferrer">Join class</a>
+      </article>
+    </section>
+
+    <section class="tutor-classroom-section tutor-learning-panel" aria-labelledby="learning-title">
+      <div class="tutor-section-heading compact"><div><span class="tutor-section-kicker">KEEP LEARNING</span><h2 id="learning-title">Assignments &amp; materials</h2><p>Tasks, tests and resources shared by your tutor.</p></div><span class="tutor-section-symbol" aria-hidden="true">▧</span></div>
+      <div th:if="${#lists.isEmpty(tasks)}" class="tutor-panel-empty"><span aria-hidden="true">▧</span><strong>No learning items yet</strong><p>New assignments, tests and study materials will appear here.</p></div>
+      <article class="tutor-task-item" th:each="t:${tasks}"><div class="tutor-task-icon" aria-hidden="true">✓</div><div class="tutor-task-copy"><strong th:text="${t.title}">Learning item</strong><span th:text="${t.studentDisplayName+' · '+t.type}">Learner · Assignment</span><small th:text="${'Due '+t.dueDate}">Due date</small></div><a class="tutor-small-action" th:if="${t.resourceUrl!=null}" th:href="${t.resourceUrl}" target="_blank" rel="noopener noreferrer">Open resource</a></article>
+    </section>
+  </div>
+</section>
+</html>
