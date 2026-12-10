@@ -77,29 +77,16 @@ public class MobileTutorConnectController {
     }
     @GetMapping("/enquiries") public List<Map<String,Object>> enquiries(Principal p) {
         UserAccount u=actor(p); List<TutorEngagement> rows=tutorProfiles.findByUserId(u.getId()).isPresent()?engagements.tutorList(u):engagements.parentList(u);
-        return rows.stream().map(e -> {
-            Map<String,Object> view=engagementView(e);
-            view.put("isParent",u.getId().equals(e.getParentUserId()));
-            view.put("isTutor",u.getId().equals(e.getTutorUserId()));
-            return view;
-        }).toList();
+        return rows.stream().map(this::engagementView).toList();
     }
     @PostMapping("/enquiries/{id}/messages") public Map<String,Object> message(Principal p,@PathVariable String id,@RequestBody MessageRequest r) {return engagementView(engagements.message(actor(p),id,r.message()));}
 
 
     @GetMapping("/enquiries/{id}") public Map<String,Object> enquiryDetail(Principal p,@PathVariable String id) {
-        UserAccount u=actor(p);
-        TutorEngagement e=engagements.findFor(u,id);
-        Map<String,Object> view=engagementView(e);
-        view.put("isParent",u.getId().equals(e.getParentUserId()));
-        view.put("isTutor",u.getId().equals(e.getTutorUserId()));
-        return view;
+        return engagementView(engagements.findFor(actor(p),id));
     }
     @PostMapping("/enquiries/{id}/booking-request") public Map<String,Object> requestBooking(Principal p,@PathVariable String id,@RequestBody BookingRequest r) {
         return engagementView(engagements.requestBooking(parent(p),id,r.startDate(),r.days(),r.startTime(),r.endTime(),r.mode()));
-    }
-    @PostMapping("/enquiries/{id}/booking-decision") public Map<String,Object> bookingDecision(Principal p,@PathVariable String id,@RequestBody DemoDecisionRequest r) {
-        return engagementView(engagements.bookingDecision(actor(p),id,r.accept()));
     }
     @PostMapping("/enquiries/{id}/demo") public Map<String,Object> requestDemo(Principal p,@PathVariable String id,@RequestBody DemoRequest r) {
         return engagementView(engagements.demo(actor(p),id,r.date(),r.time(),r.mode()));

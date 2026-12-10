@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Discover products from independent vendors across India with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=90)}"></head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Discover products from independent vendors across India with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=91)}"></head>
 <body class="landing-page"><header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content" tabindex="-1" class="home-redesign">
   <div th:if="${successMessage != null}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage != null}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
@@ -28,6 +28,7 @@
     <a th:href="@{/shops}"><span>🏬</span><b>Discover shops</b><small>Meet participating sellers</small></a>
     <a th:href="@{/rentals}"><span>🚗</span><b>Vehicle rentals</b><small>Travel with a driver</small></a>
     <a th:href="@{/services}"><span>🧰</span><b>Book services</b><small>Find local professionals</small></a>
+    <a th:href="@{/tutor-connect/tutors}"><span>📚</span><b>Find tutors</b><small>Online &amp; offline learning</small></a>
   </nav>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_HERO']})}"></div>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_CARD']})}"></div>
@@ -43,6 +44,7 @@
       <article class="superapp-card superapp-blue"><span class="superapp-icon">💼</span><div class="superapp-card-copy"><strong>Careers</strong><small>Find opportunities or hire skilled candidates</small><nav aria-label="Careers links"><a th:href="@{/jobs}">Find jobs</a><a th:href="@{/employer/register}">Hire candidates</a></nav></div></article>
       <article class="superapp-card superapp-violet"><span class="superapp-icon">📚</span><div class="superapp-card-copy"><strong>Learning</strong><small>Build skills and discover experiences</small><nav aria-label="Learning links"><a th:href="@{/courses}">Courses &amp; training</a><a th:href="@{/events}">Events &amp; workshops</a><a th:href="@{/tutor-connect/tutors}">Find a tutor</a><a th:href="@{/tutor-connect/apply}">Become a tutor</a></nav></div></article>
       <article class="superapp-card superapp-orange"><span class="superapp-icon">🚗</span><div class="superapp-card-copy"><strong>Rentals</strong><small>Explore vehicles with drivers for your journey</small><nav aria-label="Rental links"><a th:href="@{/rentals}">Explore rentals</a></nav></div></article>
+      <article class="superapp-card superapp-shop"><span class="superapp-icon">🏬</span><div class="superapp-card-copy"><strong>Advertised shops</strong><small>Discover promoted local stores and their products</small><nav aria-label="Advertised shop links"><a th:href="@{/shops}">Explore advertised shops</a><a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor/shop-advertising}">Advertise my shop</a></nav></div></article>
       <article class="superapp-card superapp-gold"><span class="superapp-icon">✨</span><div class="superapp-card-copy"><strong>Explore all</strong><small>Discover every part of the ASMJ Shoppe network</small><nav aria-label="Explore all links"><a th:href="@{/products}">Browse marketplace</a><a href="#contact-query">Contact ASMJ Shoppe</a></nav></div></article>
     </div>
   </section>

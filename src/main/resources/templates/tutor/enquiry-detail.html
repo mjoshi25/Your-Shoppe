@@ -6,17 +6,6 @@
   <link rel="stylesheet" th:href="@{/css/app.css(v=83)}">
   <style>
     .tc-page{max-width:1120px;margin:0 auto;padding:28px 18px 56px}.tc-back{display:inline-flex;margin-bottom:18px;color:#563078;font-weight:700;text-decoration:none}.tc-hero{padding:26px 30px;border-radius:22px;background:linear-gradient(115deg,#f4eafa,#fff8ec);border:1px solid #eee3f3;margin-bottom:22px}.tc-kicker{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#9a632f;font-weight:800}.tc-hero h1{margin:7px 0;color:#321647;font-size:clamp(1.65rem,3vw,2.35rem)}.tc-sub{color:#716b78;margin:0}.tc-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}.tc-card{background:#fff;border:1px solid #e9e3ee;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 8px 26px rgba(42,22,60,.045)}.tc-card h2{font-size:1.18rem;color:#321647;margin:0 0 14px}.tc-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tc-meta div{padding:12px;border-radius:12px;background:#faf8fc}.tc-meta small{display:block;color:#7d7584;margin-bottom:3px}.tc-meta strong{color:#30223b;overflow-wrap:anywhere}.tc-status{display:inline-flex;padding:5px 10px;border-radius:99px;background:#f1eafa;color:#583477;font-size:.78rem;font-weight:800}.tc-status.good{background:#e8f7ee;color:#187342}.tc-status.warn{background:#fff3dc;color:#8a5a0a}.tc-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.tc-form label{display:grid;gap:6px;font-weight:650;font-size:.9rem;color:#4b4054}.tc-form input,.tc-form textarea,.tc-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid #dcd5e4;border-radius:10px;background:#fff}.tc-form textarea{min-height:90px}.tc-span{grid-column:1/-1}.tc-days{display:flex;flex-wrap:wrap;gap:10px}.tc-days label{display:flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #e5deeb;border-radius:9px}.tc-days input{width:auto}.tc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.tc-btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.tc-primary{background:#542477;color:#fff}.tc-danger{background:#fff0f0;color:#a32c37;border:1px solid #f0caca}.tc-secondary{background:#f2edf7;color:#4c2868}.tc-message-list{display:grid;gap:10px;max-height:360px;overflow:auto;margin:14px 0}.tc-message{background:#f7f3fa;border-radius:12px;padding:12px 14px}.tc-message small{color:#7c7185}.tc-message p{margin:5px 0 0;white-space:pre-wrap}.tc-notice{padding:13px 15px;border-radius:12px;background:#f7f4fb;color:#5d5266}.tc-agreement{border:1px solid #dfd2eb;background:linear-gradient(140deg,#fff,#fbf8ff)}.tc-agreement dl{display:grid;grid-template-columns:150px 1fr;gap:9px;margin:0}.tc-agreement dt{color:#776c80}.tc-agreement dd{margin:0;font-weight:650;overflow-wrap:anywhere}.tc-terms{white-space:pre-wrap;background:#faf8fc;padding:14px;border-radius:12px;margin-top:14px}.tc-side-note{font-size:.86rem;color:#756d7c;line-height:1.5}.tc-alert{padding:12px 15px;border-radius:12px;margin-bottom:14px;background:#eaf7ef;color:#176b3b}.tc-alert.error{background:#fff0ef;color:#9c2c28}
-    .tc-hero{background:linear-gradient(120deg,#eef4ff 0%,#f8f5ff 62%,#fff 100%);border-color:#e1e9f7}
-    .tc-hero h1,.tc-card h2{color:#18345b}
-    .tc-card{border-color:#e4eaf2;box-shadow:0 8px 24px rgba(24,52,91,.055)}
-    .tc-primary{background:#245db5}.tc-primary:hover{background:#194b98}
-    .tc-secondary{background:#edf3fc;color:#244e87}
-    .tc-status{background:#edf3fc;color:#24528f}
-    .tc-form input:focus,.tc-form textarea:focus,.tc-form select:focus{outline:3px solid rgba(36,93,181,.14);border-color:#4b82ce}
-    .tc-actions form{margin:0}.tc-actions .tc-btn{min-height:44px}
-    .tc-section-hint{font-size:.9rem;color:#65748a;margin:-6px 0 16px}
-    .tc-days label{background:#f8faff;border-color:#e0e8f4}
-    .tc-join{width:100%;min-height:52px;font-size:1rem}
     @media(max-width:800px){.tc-grid{grid-template-columns:1fr}.tc-page{padding:18px 12px 40px}.tc-card{padding:17px}.tc-meta{grid-template-columns:1fr 1fr}}
     @media(max-width:520px){.tc-form,.tc-meta{grid-template-columns:1fr}.tc-agreement dl{grid-template-columns:1fr;gap:3px}.tc-agreement dd{margin-bottom:9px}.tc-hero{padding:20px}}
   </style>
@@ -68,14 +57,14 @@
       </section>
 
       <section class="tc-card" th:if="${isParent and engagement.bookingStatus == 'NOT_REQUESTED' and engagement.agreementStatus != 'ACTIVE'}">
-        <h2>Request a tutor booking</h2><p class="tc-section-hint">Choose your preferred schedule. The tutor will review it before any agreement is created.</p>
+        <h2>Request tuition booking</h2><p class="tc-side-note">Select preferred days and times. This is a request only; tuition begins only after both parties agree to the written tuition proposal.</p>
         <form method="post" th:action="@{/tutor-connect/enquiries/{id}/booking-request(id=${engagement.id})}" class="tc-form">
           <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
           <label>Preferred start date<input type="date" name="requestedStartDate" required></label>
           <label>Teaching mode<select name="requestedMode" required><option value="ONLINE">Online</option><option value="HOME_TUITION">Home tuition</option></select></label>
           <div class="tc-span"><b>Preferred class days</b><div class="tc-days"><label><input type="checkbox" name="requestedDays" value="MONDAY"> Monday</label><label><input type="checkbox" name="requestedDays" value="TUESDAY"> Tuesday</label><label><input type="checkbox" name="requestedDays" value="WEDNESDAY"> Wednesday</label><label><input type="checkbox" name="requestedDays" value="THURSDAY"> Thursday</label><label><input type="checkbox" name="requestedDays" value="FRIDAY"> Friday</label><label><input type="checkbox" name="requestedDays" value="SATURDAY"> Saturday</label><label><input type="checkbox" name="requestedDays" value="SUNDAY"> Sunday</label></div></div>
           <label>Start time<input type="time" name="requestedStartTime" required></label><label>End time<input type="time" name="requestedEndTime" required></label>
-          <div class="tc-span"><button class="tc-btn tc-primary tc-join" type="submit">Send booking request</button></div>
+          <div class="tc-span"><button class="tc-btn tc-primary" type="submit">Send booking request</button></div>
         </form>
       </section>
 
