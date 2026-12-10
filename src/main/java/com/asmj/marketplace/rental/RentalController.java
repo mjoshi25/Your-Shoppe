@@ -115,7 +115,23 @@ public class RentalController {
     public String ownerVehicles(Principal principal, Model model) { UserAccount u=current(principal); model.addAttribute("vehicles",vehicles.findByOwnerUserIdOrderByCreatedAtDesc(u.getId())); return "vendor/rental/vehicles"; }
 
     @GetMapping("/vendor/rentals/new")
-    public String newVehicle(Model model) { model.addAttribute("vehicleCategories",moduleCategories.findByTypeAndActiveTrueOrderByNameAsc("RENTAL")); return "vendor/rental/vehicle-form"; }
+    public String newVehicle(Model model) {
+        model.addAttribute("vehicleCategories",moduleCategories.findByTypeAndActiveTrueOrderByNameAsc("RENTAL"));
+        model.addAttribute("editing", false);
+        return "vendor/rental/vehicle-form";
+    }
+
+    /** Opens the owner-only management form for one of the vendor's own vehicles. */
+    @GetMapping("/vendor/rentals/{id}/manage")
+    public String manageVehicle(@PathVariable String id, Principal principal, Model model, RedirectAttributes redirect) {
+        UserAccount owner=current(principal);
+        RentalVehicle vehicle=vehicles.findById(id).filter(v -> owner.getId().equals(v.getOwnerUserId()))
+                .orElseThrow(() -> new IllegalArgumentException("Rental vehicle not found in your listings."));
+        model.addAttribute("vehicle", vehicle);
+        model.addAttribute("vehicleCategories", moduleCategories.findByTypeAndActiveTrueOrderByNameAsc("RENTAL"));
+        model.addAttribute("editing", true);
+        return "vendor/rental/vehicle-form";
+    }
 
     @GetMapping("/api/rentals/categories") @ResponseBody
     public List<Map<String,Object>> rentalCategories() { return moduleCategories.findByTypeAndActiveTrueOrderByNameAsc("RENTAL").stream().map(c -> Map.<String,Object>of("id",c.getId(),"name",c.getName(),"subcategories",c.getSubcategories())).toList(); }
@@ -142,6 +158,63 @@ public class RentalController {
             redirect.addFlashAttribute("successMessage","Vehicle submitted for admin verification. It will appear to customers after approval.");
         } catch(IllegalArgumentException|IllegalStateException ex){redirect.addFlashAttribute("errorMessage",ex.getMessage()); return "redirect:/vendor/rentals/new";}
         return "redirect:/vendor/rentals";
+    }
+
+    @PostMapping("/vendor/rentals/{id}/manage")
+    public String updateVehicle(@PathVariable String id, Principal principal,
+            @RequestParam String categoryId, @RequestParam String vehicleSubcategory, @RequestParam String makeModel,
+            @RequestParam String registrationNumber, @RequestParam int seatingCapacity,
+            @RequestParam(required=false) String description, @RequestParam(required=false) MultipartFile vehiclePhoto,
+            @RequestParam String driverName, @RequestParam String driverMobile, @RequestParam String driverLicenceNumber,
+            @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate driverLicenceValidUntil,
+            @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate insuranceValidUntil,
+            @RequestParam BigDecimal baseFare, @RequestParam BigDecimal perKmRate, RedirectAttributes redirect) {
+        UserAccount owner=current(principal);
+        RentalVehicle vehicle=vehicles.findById(id).filter(v -> owner.getId().equals(v.getOwnerUserId()))
+                .orElseThrow(() -> new IllegalArgumentException("Rental vehicle not found in your listings."));
+        try {
+            if(owner.getRole()!=Role.ROLE_VENDOR) throw new IllegalArgumentException("An approved vendor account is required to manage rental vehicles.");
+            MarketplaceModuleCategory selectedCategory=moduleCategories.findByTypeAndActiveTrueOrderByNameAsc("RENTAL").stream()
+                    .filter(c -> c.getId().equals(categoryId)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Choose an active vehicle category."));
+            if(vehicleSubcategory==null || vehicleSubcategory.isBlank() || selectedCategory.getSubcategories().stream().noneMatch(x -> x.equalsIgnoreCase(vehicleSubcategory.trim()))) throw new IllegalArgumentException("Choose a valid subcategory for the selected vehicle category.");
+            if(driverMobile==null||!driverMobile.matches("[0-9+ -]{10,16}")) throw new IllegalArgumentException("Enter a valid driver mobile number.");
+            if(makeModel==null||makeModel.isBlank()||registrationNumber==null||registrationNumber.isBlank()||driverName==null||driverName.isBlank()||driverLicenceNumber==null||driverLicenceNumber.isBlank()) throw new IllegalArgumentException("Complete all required vehicle and driver details.");
+            String normalizedRegistration=registrationNumber.trim().toUpperCase();
+            boolean duplicate=vehicles.existsByRegistrationNumberIgnoreCaseAndIdNot(normalizedRegistration, id);
+            if(duplicate) throw new IllegalArgumentException("This vehicle registration number is already registered.");
+            if(seatingCapacity<1||seatingCapacity>60) throw new IllegalArgumentException("Enter a valid seating capacity between 1 and 60.");
+            if(driverLicenceValidUntil==null||driverLicenceValidUntil.isBefore(LocalDate.now())||insuranceValidUntil==null||insuranceValidUntil.isBefore(LocalDate.now())) throw new IllegalArgumentException("Driver licence and vehicle insurance must be currently valid.");
+            if(baseFare==null||perKmRate==null||baseFare.signum()<0||perKmRate.signum()<0||baseFare.compareTo(new BigDecimal("100000"))>0||perKmRate.compareTo(new BigDecimal("10000"))>0) throw new IllegalArgumentException("Enter valid base and per-kilometre rates.");
+            boolean approvalSensitiveChange = !java.util.Objects.equals(vehicle.getVehicleCategory(),selectedCategory.getName())
+                    || !java.util.Objects.equals(vehicle.getVehicleSubcategory(),vehicleSubcategory.trim())
+                    || !java.util.Objects.equals(vehicle.getMakeModel(),makeModel.trim())
+                    || !java.util.Objects.equals(vehicle.getRegistrationNumber(),normalizedRegistration)
+                    || vehicle.getSeatingCapacity()!=seatingCapacity
+                    || !java.util.Objects.equals(vehicle.getDriverName(),driverName.trim())
+                    || !java.util.Objects.equals(vehicle.getDriverMobile(),driverMobile.trim())
+                    || !java.util.Objects.equals(vehicle.getDriverLicenceNumber(),driverLicenceNumber.trim())
+                    || !java.util.Objects.equals(vehicle.getDescription(),description==null?"":description.trim())
+                    || !java.util.Objects.equals(vehicle.getDriverLicenceValidUntil(),driverLicenceValidUntil)
+                    || !java.util.Objects.equals(vehicle.getInsuranceValidUntil(),insuranceValidUntil)
+                    || vehicle.getBaseFare().compareTo(baseFare)!=0 || vehicle.getPerKmRate().compareTo(perKmRate)!=0
+                    || (vehiclePhoto!=null && !vehiclePhoto.isEmpty());
+            vehicle.setVehicleCategory(selectedCategory.getName()); vehicle.setVehicleSubcategory(vehicleSubcategory.trim());
+            vehicle.setMakeModel(makeModel.trim()); vehicle.setRegistrationNumber(normalizedRegistration); vehicle.setSeatingCapacity(seatingCapacity);
+            vehicle.setDescription(description==null?"":description.trim());
+            if(vehiclePhoto!=null&&!vehiclePhoto.isEmpty()){var uploaded=imageUploads.uploadProductImage(vehiclePhoto);vehicle.setImageUrl(String.valueOf(uploaded.get("secure_url")));}
+            vehicle.setDriverName(driverName.trim()); vehicle.setDriverMobile(driverMobile.trim()); vehicle.setDriverLicenceNumber(driverLicenceNumber.trim());
+            vehicle.setDriverLicenceValidUntil(driverLicenceValidUntil); vehicle.setInsuranceValidUntil(insuranceValidUntil);
+            vehicle.setBaseFare(baseFare); vehicle.setPerKmRate(perKmRate);
+            if(approvalSensitiveChange && !"PENDING".equals(vehicle.getStatus())) { vehicle.setStatus("PENDING"); vehicle.setAdminNote("Updated listing awaiting admin re-approval."); }
+            vehicle.setUpdatedAt(Instant.now()); vehicles.save(vehicle);
+            audit.record(owner.getEmail(),"VENDOR","RENTAL_VEHICLE_UPDATED","RENTAL_VEHICLE",vehicle.getId(),vehicle.getRegistrationNumber());
+            redirect.addFlashAttribute("successMessage", "Vehicle details updated." + (approvalSensitiveChange && "PENDING".equals(vehicle.getStatus()) ? " Changes require admin approval before the listing is visible again." : ""));
+            return "redirect:/vendor/rentals";
+        } catch(IllegalArgumentException|IllegalStateException ex) {
+            redirect.addFlashAttribute("errorMessage",ex.getMessage());
+            return "redirect:/vendor/rentals/"+id+"/manage";
+        }
     }
 
     @GetMapping("/vendor/rentals/bookings")
