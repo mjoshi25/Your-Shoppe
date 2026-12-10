@@ -42,6 +42,15 @@ public class TutorEngagementService {
    if(from.isBefore(otherTo)&&otherFrom.isBefore(to))throw new IllegalArgumentException("This tutor already has an active class during one or more selected days/times. Please choose another slot.");
   }
  }
+ public TutorEngagement bookingDecision(UserAccount u,String id,boolean accept){
+  TutorEngagement e=findFor(u,id);
+  if(!u.getId().equals(e.getTutorUserId()))throw new IllegalArgumentException("Only the assigned tutor can respond to a tuition booking request.");
+  if(!"REQUESTED".equals(e.getBookingStatus()))throw new IllegalArgumentException("There is no pending tuition booking request.");
+  if(accept){ensureNoBookingConflict(e);e.setBookingStatus("ACCEPTED");}
+  else e.setBookingStatus("DECLINED");
+  e.setUpdatedAt(Instant.now());
+  return engagements.save(e);
+ }
  public TutorEngagement demoDecision(UserAccount u,String id,boolean accept){
   TutorEngagement e=findFor(u,id);
   if(!u.getId().equals(e.getTutorUserId()))throw new IllegalArgumentException("Only the tutor can respond to a demo request.");
