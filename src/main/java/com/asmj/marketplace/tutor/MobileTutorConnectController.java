@@ -85,6 +85,9 @@ public class MobileTutorConnectController {
     @GetMapping("/enquiries/{id}") public Map<String,Object> enquiryDetail(Principal p,@PathVariable String id) {
         return engagementView(engagements.findFor(actor(p),id));
     }
+    @PostMapping("/enquiries/{id}/booking-request") public Map<String,Object> requestBooking(Principal p,@PathVariable String id,@RequestBody BookingRequest r) {
+        return engagementView(engagements.requestBooking(parent(p),id,r.startDate(),r.days(),r.startTime(),r.endTime(),r.mode()));
+    }
     @PostMapping("/enquiries/{id}/demo") public Map<String,Object> requestDemo(Principal p,@PathVariable String id,@RequestBody DemoRequest r) {
         return engagementView(engagements.demo(actor(p),id,r.date(),r.time(),r.mode()));
     }
@@ -162,12 +165,13 @@ public class MobileTutorConnectController {
         TutorSafetyReport x=safety.submit(actor(p),r.agreementId(),r.category(),r.description(),r.severity());return safetyView(x);
     }
     @GetMapping("/safety-reports") public List<Map<String,Object>> reports(Principal p) {return safety.mine(actor(p)).stream().map(this::safetyView).toList();}
-    private Map<String,Object> engagementView(TutorEngagement e) {Map<String,Object> m=new LinkedHashMap<>();m.put("id",e.getId());m.put("studentName",e.getStudentDisplayName());m.put("subject",e.getSubject());m.put("message",e.getMessage());m.put("status",e.getStatus());m.put("agreementStatus",e.getAgreementStatus());m.put("demoStatus",e.getDemoStatus());m.put("updatedAt",e.getUpdatedAt());m.put("demoDate",e.getDemoDate());m.put("demoTime",e.getDemoTime());m.put("demoMode",e.getDemoMode());m.put("monthlyFeePaise",e.getMonthlyFeePaise());m.put("scheduleSummary",e.getScheduleSummary());m.put("agreementTerms",e.getAgreementTerms());m.put("messages",e.getMessages().stream().map(x -> Map.of("role",x.getSenderRole(),"body",x.getBody(),"sentAt",x.getSentAt())).toList());return m;}
+    private Map<String,Object> engagementView(TutorEngagement e) {Map<String,Object> m=new LinkedHashMap<>();m.put("id",e.getId());m.put("studentName",e.getStudentDisplayName());m.put("subject",e.getSubject());m.put("message",e.getMessage());m.put("status",e.getStatus());m.put("agreementStatus",e.getAgreementStatus());m.put("demoStatus",e.getDemoStatus());m.put("updatedAt",e.getUpdatedAt());m.put("demoDate",e.getDemoDate());m.put("demoTime",e.getDemoTime());m.put("demoMode",e.getDemoMode());m.put("monthlyFeePaise",e.getMonthlyFeePaise());m.put("scheduleSummary",e.getScheduleSummary());m.put("agreementTerms",e.getAgreementTerms());m.put("bookingReference",e.getBookingReference());m.put("bookingStatus",e.getBookingStatus());m.put("requestedStartDate",e.getRequestedStartDate());m.put("requestedDays",e.getRequestedDays());m.put("requestedStartTime",e.getRequestedStartTime());m.put("requestedEndTime",e.getRequestedEndTime());m.put("requestedMode",e.getRequestedMode());m.put("messages",e.getMessages().stream().map(x -> Map.of("role",x.getSenderRole(),"body",x.getBody(),"sentAt",x.getSentAt())).toList());return m;}
     private Map<String,Object> safetyView(TutorSafetyReport r) {Map<String,Object> m=new LinkedHashMap<>();m.put("id",r.getId());m.put("agreementId",r.getAgreementId());m.put("category",r.getCategory());m.put("description",r.getDescription());m.put("severity",r.getSeverity());m.put("status",r.getStatus());m.put("createdAt",r.getCreatedAt());return m;}
     public record StudentRequest(String id,String name,String ageBand,String grade,List<String> subjects,String learningMode,String city,String pinCode,String guardianRelationship,boolean guardianConsent){}
     public record EnquiryRequest(String tutorId,String studentId,String subject,String message){}
     public record MessageRequest(String message){}
     public record DemoRequest(java.time.LocalDate date,String time,String mode){}
+    public record BookingRequest(java.time.LocalDate startDate,List<String> days,String startTime,String endTime,String mode){}
     public record DemoDecisionRequest(boolean accept){}
     public record AgreementRequest(long monthlyFeeRupees,java.time.LocalDate startDate,String schedule,String terms){}
     public record SafetyRequest(String agreementId,String category,String description,String severity){}

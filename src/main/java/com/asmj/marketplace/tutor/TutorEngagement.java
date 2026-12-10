@@ -34,6 +34,14 @@ public class TutorEngagement {
  private Instant tutorAcceptedAt;
  private LocalDate startDate;
  private String scheduleSummary;
+ // Structured booking request details; scheduleSummary remains the human-readable agreement schedule.
+ private String bookingReference;
+ private String bookingStatus="NOT_REQUESTED";
+ private LocalDate requestedStartDate;
+ private List<String> requestedDays=new ArrayList<>();
+ private String requestedStartTime;
+ private String requestedEndTime;
+ private String requestedMode;
  private Instant createdAt=Instant.now();
  private Instant updatedAt=Instant.now();
  public String getId(){return id;} public void setId(String v){id=v;}
@@ -59,6 +67,13 @@ public class TutorEngagement {
  public Instant getTutorAcceptedAt(){return tutorAcceptedAt;} public void setTutorAcceptedAt(Instant v){tutorAcceptedAt=v;}
  public LocalDate getStartDate(){return startDate;} public void setStartDate(LocalDate v){startDate=v;}
  public String getScheduleSummary(){return scheduleSummary;} public void setScheduleSummary(String v){scheduleSummary=v;}
+ public String getBookingReference(){return bookingReference;} public void setBookingReference(String v){bookingReference=v;}
+ public String getBookingStatus(){return bookingStatus;} public void setBookingStatus(String v){bookingStatus=v;}
+ public LocalDate getRequestedStartDate(){return requestedStartDate;} public void setRequestedStartDate(LocalDate v){requestedStartDate=v;}
+ public List<String> getRequestedDays(){return requestedDays;} public void setRequestedDays(List<String> v){requestedDays=v==null?new ArrayList<>():v;}
+ public String getRequestedStartTime(){return requestedStartTime;} public void setRequestedStartTime(String v){requestedStartTime=v;}
+ public String getRequestedEndTime(){return requestedEndTime;} public void setRequestedEndTime(String v){requestedEndTime=v;}
+ public String getRequestedMode(){return requestedMode;} public void setRequestedMode(String v){requestedMode=v;}
  public Instant getCreatedAt(){return createdAt;} public void setCreatedAt(Instant v){createdAt=v;}
  public Instant getUpdatedAt(){return updatedAt;} public void setUpdatedAt(Instant v){updatedAt=v;}
 }
