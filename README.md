@@ -258,3 +258,10 @@ Phase 12 readiness notes: the existing web application and shared backend remain
 - Existing Cloudinary upload endpoints and stored TutorProfile URL/name fields are retained.
 - Build note: Maven was not installed in the editing environment, so no Maven compilation or application integration test was run. Deploy only to a staging environment first and test both uploads, open links, verification, and approval.
 - Privacy note: this patch retains the existing Cloudinary `uploadDocument` behavior and does not convert identity/qualification files to authenticated/private delivery. Before accepting real identity documents in production, configure a private authenticated delivery approach with access-controlled, short-lived viewing links and review retention/deletion controls.
+
+
+## Tutor Connect booking actions (website + mobile API)
+
+The tutor directory now provides separate parent actions to send an enquiry, request a demo class, or submit a tuition booking request. Demo and booking requests create a private parent-tutor engagement and redirect to its detail page. The engagement page shows demo status, booking schedule/status, tutor proposal and parent acceptance. The mobile REST facade exposes the corresponding booking-request endpoint; this repository archive does not contain the Android application source, so Android UI changes are not included here.
+
+Booking requests are requests only: no payment is collected at request time. The tutor must submit the monthly fee and agreement proposal, and the parent must accept it before the engagement becomes active. The current weekly schedule conflict check is an application-level check, not an atomic reservation lock; concurrent requests should be protected with a transactional/unique-slot strategy before high-volume production use.
