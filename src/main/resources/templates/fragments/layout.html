@@ -1,5 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="layout(content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASMJ Shoppe</title>
+  <link rel="stylesheet" th:href="@{/css/app.css(v=78)}">
+</head>
 <body>
 <header class="site-header" th:fragment="header">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -164,5 +170,8 @@
     })();
   </script>
 </header>
+<main id="main-content" th:replace="${content}">
+  <section class="page-shell"></section>
+</main>
 </body>
 </html>
