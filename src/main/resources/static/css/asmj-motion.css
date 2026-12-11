@@ -1,0 +1,30 @@
+/* ASMJ Shoppe motion system — lightweight, accessible and presentation-only. */
+:root {
+  --asmj-motion-fast: 160ms;
+  --asmj-motion-base: 240ms;
+  --asmj-motion-slow: 420ms;
+  --asmj-motion-ease: cubic-bezier(.2,.75,.25,1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-page-enter { animation: asmj-page-enter var(--asmj-motion-slow) var(--asmj-motion-ease) both; }
+  .motion-reveal { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity var(--asmj-motion-slow) var(--asmj-motion-ease), transform var(--asmj-motion-slow) var(--asmj-motion-ease); transition-delay: var(--motion-delay, 0ms); }
+  .motion-reveal.is-visible { opacity: 1; transform: translate3d(0,0,0); }
+  .motion-card { transition: transform var(--asmj-motion-base) var(--asmj-motion-ease), box-shadow var(--asmj-motion-base) var(--asmj-motion-ease), border-color var(--asmj-motion-base) ease; will-change: transform; }
+  .motion-card:hover { transform: translate3d(0,-4px,0); box-shadow: 0 14px 32px rgba(35,22,57,.10); }
+  .motion-image { overflow: hidden; }
+  .motion-image img { transition: transform 480ms var(--asmj-motion-ease); }
+  .motion-card:hover .motion-image img, .motion-card:hover img.motion-zoom { transform: scale(1.035); }
+  .motion-button { transition: transform var(--asmj-motion-fast) ease, box-shadow var(--asmj-motion-fast) ease, filter var(--asmj-motion-fast) ease; }
+  .motion-button:hover { filter: brightness(1.035); }
+  .motion-button:active { transform: translateY(1px) scale(.985); }
+  .motion-status { animation: asmj-status-in 260ms var(--asmj-motion-ease) both; }
+  .motion-stagger > .motion-reveal:nth-child(2) { --motion-delay: 45ms; }
+  .motion-stagger > .motion-reveal:nth-child(3) { --motion-delay: 90ms; }
+  .motion-stagger > .motion-reveal:nth-child(4) { --motion-delay: 135ms; }
+  .motion-stagger > .motion-reveal:nth-child(5) { --motion-delay: 180ms; }
+}
+@keyframes asmj-page-enter { from { opacity: 0; transform: translate3d(0,8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+@keyframes asmj-status-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
