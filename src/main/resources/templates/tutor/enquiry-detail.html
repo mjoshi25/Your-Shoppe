@@ -13,7 +13,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/tutor-header :: header}"></header>
-<main class="tc-page" id="main-content">
+<main class="tc-page" id="main-content" tabindex="-1">
   <a class="tc-back" th:href="@{/tutor-connect/enquiries}">← Back to Tutor Connect enquiries</a>
   <div class="tc-hero"><div class="tc-kicker">ASMJ Tutor Connect · Secure communication</div><h1 th:text="${engagement.subject}">Tuition enquiry</h1><p class="tc-sub">Coordinate the demo, review the requested schedule and confirm tuition terms with the other party.</p></div>
   <div th:if="${successMessage}" class="tc-alert" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="tc-alert error" th:text="${errorMessage}"></div>

@@ -20,11 +20,19 @@ public class MarketplaceUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         UserAccount account = users.findByEmailIgnoreCase(username.trim())
                 .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
+        String[] authorities;
+        if (account.getRole() == com.asmj.marketplace.model.Role.ROLE_SUPER_ADMIN) {
+            authorities = new String[] {"ROLE_SUPER_ADMIN", "ROLE_ADMIN"};
+        } else if (account.getRole() == com.asmj.marketplace.model.Role.ROLE_CUSTOMER) {
+            // Backward-compatible education alias: legacy customers continue to use their
+            // existing role for old APIs while receiving Parent navigation/authorization.
+            authorities = new String[] {"ROLE_CUSTOMER", "ROLE_PARENT"};
+        } else {
+            authorities = new String[] {account.getRole().name()};
+        }
         return User.withUsername(account.getEmail())
                 .password(account.getPassword())
-                .authorities(account.getRole() == com.asmj.marketplace.model.Role.ROLE_SUPER_ADMIN
-                        ? new String[] {"ROLE_SUPER_ADMIN", "ROLE_ADMIN"}
-                        : new String[] {account.getRole().name()})
+                .authorities(authorities)
                 .disabled(!account.isEnabled())
                 .build();
     }

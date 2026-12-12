@@ -31,14 +31,54 @@ public class TutorWorkspaceUserAdminController {
     }
 
     @GetMapping
-    public String list(@RequestParam(defaultValue="ALL") String role, @RequestParam(defaultValue="") String q, Model model) {
-        List<UserAccount> accounts = users.findAllByOrderByCreatedAtDesc().stream()
+    public String list(@RequestParam(defaultValue="ALL") String role, @RequestParam(defaultValue="") String q, Principal principal, Model model) {
+        List<UserRow> accountRows = users.findAllByOrderByCreatedAtDesc().stream()
             .filter(u -> u.getRole() != null && (EDUCATION_ROLES.contains(u.getRole()) || u.getRole()==Role.ROLE_CUSTOMER))
-            .filter(u -> "ALL".equalsIgnoreCase(role) || u.getRole().name().equalsIgnoreCase(role.startsWith("ROLE_") ? role : "ROLE_"+role))
+            .filter(u -> matchesFilter(u, role))
             .filter(u -> !StringUtils.hasText(q) || contains(u.getFullName(),q) || contains(u.getEmail(),q))
+            .map(u -> toUserRow(u, principal))
             .toList();
-        model.addAttribute("accounts", accounts); model.addAttribute("selectedRole", role); model.addAttribute("query", q);
+        model.addAttribute("accountRows", accountRows); model.addAttribute("selectedRole", role); model.addAttribute("query", q);
         return "tutor-workspace/admin-users";
+    }
+
+    private boolean matchesFilter(UserAccount user, String requestedRole) {
+        if (!StringUtils.hasText(requestedRole) || "ALL".equalsIgnoreCase(requestedRole)) return true;
+        String normalized = requestedRole.startsWith("ROLE_") ? requestedRole : "ROLE_" + requestedRole;
+        if ("ROLE_PARENT".equalsIgnoreCase(normalized) && user.getRole() == Role.ROLE_CUSTOMER) {
+            return !studentProfiles.findByGuardianUserIdOrderByCreatedAtDesc(user.getId()).isEmpty();
+        }
+        return user.getRole().name().equalsIgnoreCase(normalized);
+    }
+
+    private UserRow toUserRow(UserAccount user, Principal principal) {
+        boolean legacyCustomer = user.getRole() == Role.ROLE_CUSTOMER;
+        boolean hasLearners = legacyCustomer && !studentProfiles.findByGuardianUserIdOrderByCreatedAtDesc(user.getId()).isEmpty();
+        String displayRole = switch (user.getRole()) {
+            case ROLE_TEACHER -> "Teacher";
+            case ROLE_PARENT -> "Parent";
+            case ROLE_STUDENT -> "Student";
+            case ROLE_CUSTOMER -> hasLearners ? "Parent (legacy account)" : "Legacy customer — review role";
+            default -> user.getRole().name();
+        };
+        boolean protectedRole = user.getRole() == Role.ROLE_ADMIN || user.getRole() == Role.ROLE_SUPER_ADMIN;
+        boolean isCurrentUser = principal != null && user.getEmail() != null && user.getEmail().equalsIgnoreCase(principal.getName());
+        boolean roleChangeAllowed = !protectedRole && !isCurrentUser;
+        return new UserRow(user, displayRole, legacyCustomer, hasLearners, roleChangeAllowed, isCurrentUser);
+    }
+
+    public static final class UserRow {
+        private final UserAccount account; private final String displayRole;
+        private final boolean legacyCustomer, hasLearners, roleChangeAllowed, currentUser;
+        public UserRow(UserAccount account, String displayRole, boolean legacyCustomer, boolean hasLearners, boolean roleChangeAllowed, boolean currentUser) {
+            this.account=account; this.displayRole=displayRole; this.legacyCustomer=legacyCustomer;
+            this.hasLearners=hasLearners; this.roleChangeAllowed=roleChangeAllowed; this.currentUser=currentUser;
+        }
+        public UserAccount getAccount(){return account;} public String getDisplayRole(){return displayRole;}
+        public boolean isLegacyCustomer(){return legacyCustomer;} public boolean isHasLearners(){return hasLearners;}
+        public boolean isRoleChangeAllowed(){return roleChangeAllowed;} public boolean isCurrentUser(){return currentUser;}
+        public String displayRole(){return displayRole;} public boolean legacyCustomer(){return legacyCustomer;}
+        public boolean hasLearners(){return hasLearners;} public boolean roleChangeAllowed(){return roleChangeAllowed;}
     }
 
     @GetMapping("/new")
@@ -73,7 +113,8 @@ public class TutorWorkspaceUserAdminController {
     @PostMapping("/{id}/role")
     public String changeRole(@PathVariable String id, @RequestParam String role, Principal principal, RedirectAttributes flash) {
         UserAccount target=users.findById(id).orElse(null);
-        if (target==null || target.getRole()==Role.ROLE_ADMIN || target.getRole()==Role.ROLE_SUPER_ADMIN) {
+        if (target==null || target.getRole()==Role.ROLE_ADMIN || target.getRole()==Role.ROLE_SUPER_ADMIN
+                || (target.getEmail()!=null && target.getEmail().equalsIgnoreCase(principal.getName()))) {
             flash.addFlashAttribute("errorMessage", "This account cannot be changed from the education user manager."); return "redirect:/admin/tutor-workspace/users";
         }
         Role next;
@@ -92,7 +133,7 @@ public class TutorWorkspaceUserAdminController {
     @PostMapping("/{id}/enabled")
     public String changeEnabled(@PathVariable String id, @RequestParam boolean enabled, Principal principal, RedirectAttributes flash) {
         UserAccount target=users.findById(id).orElse(null);
-        if (target==null || target.getRole()==Role.ROLE_ADMIN || target.getRole()==Role.ROLE_SUPER_ADMIN || target.getEmail().equalsIgnoreCase(principal.getName())) {
+        if (target==null || target.getRole()==Role.ROLE_ADMIN || target.getRole()==Role.ROLE_SUPER_ADMIN || (target.getEmail()!=null && target.getEmail().equalsIgnoreCase(principal.getName()))) {
             flash.addFlashAttribute("errorMessage", "This account cannot be changed here."); return "redirect:/admin/tutor-workspace/users";
         }
         target.setEnabled(enabled); users.save(target);

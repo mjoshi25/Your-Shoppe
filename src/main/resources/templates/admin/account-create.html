@@ -12,7 +12,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="account-create-wrap" id="main-content">
+<main class="account-create-wrap" id="main-content" tabindex="-1">
   <div class="page-heading"><div><div class="eyebrow">Administration · User management</div><h1>Create User</h1><p class="muted">Create an account and assign its initial marketplace role.</p></div><a class="btn secondary" th:href="@{/admin/accounts}">Back to accounts</a></div>
   <div class="notice error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
   <section class="account-create-panel">

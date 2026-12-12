@@ -18,7 +18,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/tutor-header :: header}"></header>
-<main class="tc-page" id="main-content">
+<main class="tc-page" id="main-content" tabindex="-1">
   <div class="tc-eyebrow">LEARNING · TUTOR CONNECT</div><h1>Become an ASMJ Tutor</h1>
   <p class="tc-intro">Create your teaching profile and submit the documents required for verification. Your profile will not appear in tutor search until the required checks and Admin approval are complete.</p>
   <div th:if="${successMessage}" class="tc-alert success" th:text="${successMessage}"></div><div th:if="${errorMessage}" class="tc-alert error" th:text="${errorMessage}"></div>
