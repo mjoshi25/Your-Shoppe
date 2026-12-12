@@ -32,3 +32,15 @@ The existing Tutor Connect workflows remain available through their current rout
 
 ## Phase 1.4 — role-specific dashboards
 See `PHASE1_4_ROLE_DASHBOARDS.md` for role compatibility, dashboard routing, and required staging checks.
+
+## Latest implementation — Phase 1.5 and 1.6
+
+- Added education-only administrator account management at `/admin/tutor-workspace/users`.
+- Added creation and controlled role assignment for Teacher, Parent and Student accounts.
+- Added activate/deactivate actions and audit records; protected admin accounts cannot be modified here.
+- Parent accounts with linked learner profiles cannot be changed to another role until those learner records are safely transferred.
+- Added focused controller tests and guardian ownership tests.
+- Education pages use the Tutor Workspace layout; unrelated marketplace web routes are denied in the standalone security chain.
+- Login and registration copy now describe the education product.
+
+Build and test on JDK 17 with `mvn clean test`. The current working environment did not have Maven installed, so compilation and test execution remain unverified here.
