@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d4e">
+  <title th:text="${pageTitle != null ? pageTitle + ' | ASMJ Tutor Workspace' : 'ASMJ Tutor Workspace'}">ASMJ Tutor Workspace</title>
+  <link rel="stylesheet" th:href="@{/css/app.css(v=82)}">
+  <link rel="stylesheet" th:href="@{/css/tutor-workspace.css(v=2)}">
+  <style>
+    .tw-shell-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #e8edf4}
+    .tw-shell-inner{max-width:1280px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .tw-shell-brand{display:flex;align-items:center;gap:10px;color:#142d4e;text-decoration:none;font-weight:800}
+    .tw-shell-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#173d66,#3179a9);color:white;font-weight:900}
+    .tw-shell-brand small{display:block;color:#758397;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .tw-shell-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .tw-shell-nav a,.tw-shell-nav button{border:0;background:transparent;color:#42536a;text-decoration:none;padding:9px 11px;border-radius:10px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+    .tw-shell-nav a:hover,.tw-shell-nav button:hover{background:#eef5fb;color:#173d66}
+    .tw-shell-nav .tw-signout{border:1px solid #e3eaf1}
+    .tw-shell-content{min-height:65vh}
+    .tw-shell-footer{max-width:1280px;margin:35px auto 0;padding:22px;color:#78869a;border-top:1px solid #e8edf4;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:760px){.tw-shell-inner{align-items:flex-start;flex-direction:column;padding:10px 15px}.tw-shell-nav{width:100%;gap:3px}.tw-shell-nav a,.tw-shell-nav button{padding:8px;font-size:12px}.tw-shell-footer{padding:18px 15px}}
+  </style>
+</head>
+<body>
+<header class="tw-shell-header" th:fragment="header">
+  <div class="tw-shell-inner">
+    <a class="tw-shell-brand" th:href="@{/tutor-workspace}">
+      <span class="tw-shell-mark">A</span><span>ASMJ <strong>Tutor Workspace</strong><small>Teach · Learn · Grow</small></span>
+    </a>
+    <nav class="tw-shell-nav" aria-label="Tutor Workspace navigation">
+      <a th:href="@{/tutor-workspace}">Home</a>
+      <a th:href="@{/tutor-connect/tutors}">Find teachers</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">My learners</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/enquiries}">Enquiries</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Fees</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/safety}">Safety</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/tutor-workspace/dashboard}">My workspace</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/settings}">Administration</a>
+      <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
+      <a sec:authorize="isAnonymous()" th:href="@{/register}">Create account</a>
+      <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline">
+        <button class="tw-signout" type="submit">Sign out</button>
+      </form>
+    </nav>
+  </div>
+</header>
+<main class="tw-shell-content" id="main-content" th:replace="${content}"></main>
+<footer class="tw-shell-footer"><span>ASMJ Tutor Workspace</span><span>Teach. Learn. Grow.</span><span>© ASMJ</span></footer>
+</body>
+</html>
