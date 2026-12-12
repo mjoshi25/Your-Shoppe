@@ -22,7 +22,9 @@ public class MarketplaceUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
         return User.withUsername(account.getEmail())
                 .password(account.getPassword())
-                .authorities(account.getRole().name())
+                .authorities(account.getRole() == com.asmj.marketplace.model.Role.ROLE_SUPER_ADMIN
+                        ? new String[] {"ROLE_SUPER_ADMIN", "ROLE_ADMIN"}
+                        : new String[] {account.getRole().name()})
                 .disabled(!account.isEnabled())
                 .build();
     }

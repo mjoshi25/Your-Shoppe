@@ -29,3 +29,6 @@ This is the Phase 1 product-shell and isolation working copy, not yet a fully st
 ## Existing education entry points
 
 The existing Tutor Connect workflows remain available through their current routes, including `/tutor-connect/tutors`, `/tutor-connect/apply`, `/tutor-connect/students`, `/tutor-connect/enquiries`, `/tutor-connect/classroom` and `/tutor-connect/billing`. Their existing authorization checks remain in place; further role-specific workspace consolidation is scheduled for subsequent Phase 1 tasks.
+
+## Phase 1.4 — role-specific dashboards
+See `PHASE1_4_ROLE_DASHBOARDS.md` for role compatibility, dashboard routing, and required staging checks.
