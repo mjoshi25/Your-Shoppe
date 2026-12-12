@@ -24,7 +24,7 @@ The local fallback MongoDB database is `asmj_tutor_workspace`. The product-speci
 
 ## Important migration status
 
-This is the Phase 1 product-shell and isolation working copy, not yet a fully stripped production application. The source still contains upstream marketplace controllers, services, templates and data models because several shared security, account, upload and configuration dependencies need to be mapped before safe removal. In the default `asmj.product.mode=tutor-workspace`, only education and authentication routes are allowed; unrelated marketplace HTTP routes are denied by default. Do not set `ASMJ_PRODUCT_MODE=shoppe` for the Tutor Workspace deployment and do not deploy this copy against the live marketplace database. See `PHASE1_STATUS.md`, `PHASE1_2_ISOLATION.md`, `PHASE1_2_TEST_CHECKLIST.md` and `MIGRATION_NOTES.md`.
+This is the Phase 1 product-shell and isolation working copy, not yet a fully stripped production application. The source still contains upstream marketplace controllers, services, templates and data models because several shared security, account, upload and configuration dependencies need to be mapped before safe removal. Do not deploy this copy against the live marketplace database. See `PHASE1_STATUS.md` and `MIGRATION_NOTES.md`.
 
 ## Existing education entry points
 

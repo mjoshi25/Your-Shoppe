@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="header">
+<header class="tutor-site-header">
+  <a class="tutor-skip-link" href="#main-content">Skip to content</a>
+  <div class="tutor-header-inner">
+    <a class="tutor-brand" th:href="@{/tutor-workspace}" aria-label="ASMJ Tutor Workspace home">
+      <span class="tutor-brand-mark" aria-hidden="true">A</span>
+      <span class="tutor-brand-copy"><strong>ASMJ</strong><small>TUTOR WORKSPACE</small></span>
+    </a>
+    <nav class="tutor-primary-nav" aria-label="Tutor Workspace navigation">
+      <a th:href="@{/tutor-workspace}">Home</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/settings}">Settings</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/applications}">Teacher applications</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/tutor-connect/commissions}">Commissions</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/tutors}">Find teachers</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/students}">My learners</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/classroom}">Classroom</a>
+      <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/tutor-connect/billing}">Tuition</a>
+    </nav>
+    <div class="tutor-header-actions">
+      <a sec:authorize="isAuthenticated()" class="tutor-account-link" th:href="@{/tutor-workspace/dashboard}">My workspace</a>
+      <a sec:authorize="isAnonymous()" class="tutor-account-link" th:href="@{/login}">Sign in</a>
+      <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post"><button class="tutor-signout" type="submit">Sign out</button></form>
+    </div>
+  </div>
+</header>
+</html>

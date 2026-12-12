@@ -9,7 +9,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import java.util.function.Supplier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.core.Authentication;
@@ -46,8 +45,7 @@ public class SecurityConfig {
             HttpSecurity http,
             DaoAuthenticationProvider authenticationProvider,
             UserAccountRepository users,
-            MobileJwtAuthenticationFilter mobileJwtFilter,
-            @Value("${asmj.product.mode:tutor-workspace}") String productMode) throws Exception {
+            MobileJwtAuthenticationFilter mobileJwtFilter) throws Exception {
 
         http.csrf(csrf -> csrf
                 // Mobile endpoints authenticate with bearer JWTs, not browser sessions.
@@ -55,28 +53,7 @@ public class SecurityConfig {
                 .ignoringRequestMatchers("/api/mobile/**"))
             .authenticationProvider(authenticationProvider)
             .addFilterBefore(mobileJwtFilter, UsernamePasswordAuthenticationFilter.class)
-            .authorizeHttpRequests(auth -> {
-                if ("tutor-workspace".equalsIgnoreCase(productMode)) {
-                    // Standalone education product: allow only authentication, static assets,
-                    // and Tutor Connect web/mobile workflows. All unrelated marketplace routes
-                    // are denied even for authenticated users.
-                    auth.requestMatchers(org.springframework.http.HttpMethod.POST,
-                                    "/api/mobile/auth/login", "/api/mobile/auth/register").permitAll()
-                        .requestMatchers("/", "/tutor-workspace", "/login", "/register", "/terms",
-                                "/access-denied", "/error", "/favicon.ico", "/css/**", "/js/**",
-                                "/images/**", "/webjars/**").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/register/customer").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/tutor-connect/tutors").permitAll()
-                        .requestMatchers("/admin/tutor-connect/**").hasRole("ADMIN")
-                        .requestMatchers("/api/mobile/tutor-connect/**").hasRole("CUSTOMER")
-                        .requestMatchers("/tutor-connect/apply", "/tutor-connect/document",
-                                "/tutor-connect/registration-fee").authenticated()
-                        .requestMatchers("/tutor-connect/**").hasRole("CUSTOMER")
-                        .requestMatchers("/tutor-workspace/dashboard", "/dashboard").authenticated()
-                        .anyRequest().denyAll();
-                } else {
-                // Original ASMJ Shoppe security policy retained for the non-workspace mode.
-                auth
+            .authorizeHttpRequests(auth -> auth
                 // Mobile authentication endpoints must be reachable before a JWT exists.
                 // Do not permit /api/mobile/auth/me or other protected mobile resources here.
                 .requestMatchers(org.springframework.http.HttpMethod.POST,
@@ -133,9 +110,7 @@ public class SecurityConfig {
                     UserAccount account=users.findByEmailIgnoreCase(current.getName()).orElse(null);
                     return new AuthorizationDecision(account!=null && account.isEnabled() && (account.getRole()==com.asmj.marketplace.model.Role.ROLE_ADMIN || account.getRole()==com.asmj.marketplace.model.Role.ROLE_CUSTOMER || (account.getRole()==com.asmj.marketplace.model.Role.ROLE_VENDOR && account.getVendorStatus()==VendorStatus.APPROVED)));
                 })
-                .anyRequest().authenticated();
-                }
-            })
+                .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")
