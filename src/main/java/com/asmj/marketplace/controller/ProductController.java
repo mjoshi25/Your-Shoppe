@@ -92,6 +92,7 @@ public class ProductController {
         model.addAttribute("selectedCategory",selected==null?"":selected.getId());
         model.addAttribute("selectedCategoryLabel",selected==null?"":selected.getName());
         model.addAttribute("selectedSubcategory",sub);model.addAttribute("searchTerm",search);
+        model.addAttribute("catalogSubcategories",selected==null?java.util.List.<String>of():selected.getActiveSubcategories().stream().filter(v->v!=null&&!v.isBlank()).sorted(String.CASE_INSENSITIVE_ORDER).toList());
         model.addAttribute("categoryFilterInvalid",invalidCategory||invalidSub);
         return "product/catalog";
     }

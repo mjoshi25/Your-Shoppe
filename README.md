@@ -15,6 +15,12 @@
 - Cart quantity updates cannot insert unrelated products.
 - Pending verification: Maven compilation and browser testing.
 
+## Latest update — Catalog subcategory dropdown
+- Product catalog renders all active subcategories of the selected admin category on the server, in alphabetical order.
+- Changing categories reloads the same active subcategories in alphabetical order.
+- Inactive subcategories remain hidden; no new grocery subcategories are assumed or seeded.
+- Live MongoDB data and browser testing remain pending.
+
 ## Common documentation and release history
 
 This README is the single Markdown file for this repository. Add new release notes, fixes, deployment notes and pending items to the relevant section here; do not create separate phase or release-note Markdown files.
