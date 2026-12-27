@@ -1,3 +1,8 @@
+## Latest update — Public vendor approval gate
+- Homepage, public catalog, product detail, measurement quote, mobile catalog and AI product search restrict products to approved, enabled vendor accounts and active products.
+- Existing product records are retained. Previously published products become visible again only when their vendor is eligible.
+- Pending: compile and test live approval transitions and checkout race conditions.
+
 # ASMJ Shoppe
 
 

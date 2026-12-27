@@ -8,6 +8,8 @@ import com.asmj.marketplace.model.UserAccount;
 import com.asmj.marketplace.model.VendorStatus;
 
 public interface UserAccountRepository extends MongoRepository<UserAccount, String> {
+    java.util.List<com.asmj.marketplace.model.UserAccount> findByRoleAndVendorStatusAndEnabledTrue(com.asmj.marketplace.model.Role role, com.asmj.marketplace.model.VendorStatus status);
+
     Optional<UserAccount> findByEmailIgnoreCase(String email);
     Optional<UserAccount> findByReferralCodeIgnoreCase(String referralCode);
     List<UserAccount> findByReferredByUserId(String referredByUserId);

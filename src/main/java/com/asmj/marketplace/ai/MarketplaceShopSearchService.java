@@ -17,6 +17,8 @@ import org.springframework.util.StringUtils;
 
 @Service
 public class MarketplaceShopSearchService {
+    @org.springframework.beans.factory.annotation.Autowired private com.asmj.marketplace.product.PublicProductEligibility publicEligibility;
+
     private final ProductRepository products; private final RentalVehicleRepository vehicles; private final RentalBookingRepository bookings;
     private final GeminiQueryInterpreter interpreter; private final GeminiAiProperties properties;
     public MarketplaceShopSearchService(ProductRepository products, RentalVehicleRepository vehicles, RentalBookingRepository bookings, GeminiQueryInterpreter interpreter, GeminiAiProperties properties) {
@@ -25,7 +27,7 @@ public class MarketplaceShopSearchService {
     public ShopSearchResponse search(String request) {
         var intent=interpreter.interpret(request);
         if ("RENTAL".equals(intent.module()) || isVehicleRequest(request,intent.keywords())) return searchVehicles(intent);
-        List<Product> matches=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE).stream()
+        List<Product> matches=products.findByStatusAndVendorUserIdInOrderByCreatedAtDesc(ProductStatus.ACTIVE,publicEligibility.vendorIds(),org.springframework.data.domain.Pageable.unpaged()).stream()
             .filter(p->p.getPrice()!=null&&p.getPrice().signum()>=0)
             .filter(p->intent.minPrice()==null||p.getPrice().compareTo(intent.minPrice())>=0)
             .filter(p->intent.maxPrice()==null||p.getPrice().compareTo(intent.maxPrice())<=0)

@@ -39,6 +39,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class DashboardController {
+    @org.springframework.beans.factory.annotation.Autowired private com.asmj.marketplace.product.PublicProductEligibility publicEligibility;
+
  private final UserAccountRepository users; private final VendorManagementService vendorManagement; private final VendorApplicationConversationRepository applicationChats; private final MarketplaceOrderRepository orders; private final ProductRepository products; private final ProductReviewRepository reviews;
  private final RentalBookingRepository rentalBookings;
  private final RentalVehicleRepository rentalVehicles;
@@ -56,8 +58,8 @@ public class DashboardController {
  private final RecentlyViewedRepository recentlyViewed;
  public DashboardController(UserAccountRepository users,VendorManagementService vendorManagement,VendorApplicationConversationRepository applicationChats,MarketplaceOrderRepository orders,ProductRepository products,ProductReviewRepository reviews,RentalBookingRepository rentalBookings,ServiceBookingRepository serviceBookings,TutorEngagementRepository tutorEngagements,WishlistRepository wishlists,RecentlyViewedRepository recentlyViewed,RentalVehicleRepository rentalVehicles,CommissionLedgerRepository commissionLedgers,ServiceProviderRepository serviceProviders,ServiceListingRepository serviceListings,ServiceBookingRepository serviceMarketplaceBookings,TutorProfileRepository tutorProfiles,AdCampaignRepository adCampaigns,ShopAdvertisementRepository shopAdvertisements,OrderComplaintRepository orderComplaints){this.users=users;this.vendorManagement=vendorManagement;this.applicationChats=applicationChats;this.orders=orders;this.products=products;this.reviews=reviews;this.rentalBookings=rentalBookings;this.serviceBookings=serviceBookings;this.tutorEngagements=tutorEngagements;this.wishlists=wishlists;this.recentlyViewed=recentlyViewed;this.rentalVehicles=rentalVehicles;this.commissionLedgers=commissionLedgers;this.serviceProviders=serviceProviders;this.serviceListings=serviceListings;this.serviceMarketplaceBookings=serviceMarketplaceBookings;this.tutorProfiles=tutorProfiles;this.adCampaigns=adCampaigns;this.shopAdvertisements=shopAdvertisements;this.orderComplaints=orderComplaints;}
  @GetMapping("/") public String home(Model model){
-  List<Product> latest=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE,PageRequest.of(0,12)).getContent();
-  List<Product> budget=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE,PageRequest.of(0,40)).getContent()
+  List<Product> latest=products.findByStatusAndVendorUserIdInOrderByCreatedAtDesc(ProductStatus.ACTIVE,publicEligibility.vendorIds(),PageRequest.of(0,12)).getContent();
+  List<Product> budget=products.findByStatusAndVendorUserIdInOrderByCreatedAtDesc(ProductStatus.ACTIVE,publicEligibility.vendorIds(),PageRequest.of(0,40)).getContent()
       .stream().filter(p->p.getPrice()!=null&&p.getPrice().compareTo(new BigDecimal("499"))<=0)
       .filter(p->latest.stream().noneMatch(recent->java.util.Objects.equals(recent.getId(),p.getId()))).limit(8).toList();
   model.addAttribute("homeFeaturedProducts",latest);

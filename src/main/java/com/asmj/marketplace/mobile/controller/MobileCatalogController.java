@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/mobile/catalog")
 public class MobileCatalogController {
+    @org.springframework.beans.factory.annotation.Autowired private com.asmj.marketplace.product.PublicProductEligibility publicEligibility;
+
     private final ProductRepository products;
     private final CategoryRepository categories;
     private final VendorProfileRepository vendorProfiles;
@@ -40,7 +42,7 @@ public class MobileCatalogController {
                     .filter(c -> categoryId.equals(c.getId()))
                     .map(Category::getName)
                     .findFirst().orElse(null);
-        List<Product> visible = products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE).stream()
+        List<Product> visible = products.findByStatusAndVendorUserIdInOrderByCreatedAtDesc(ProductStatus.ACTIVE,publicEligibility.vendorIds(),org.springframework.data.domain.Pageable.unpaged()).stream()
                 .filter(p -> categoryId == null || categoryId.isBlank()
                         || categoryId.equals(p.getCategoryId())
                         || (selectedCategoryName != null && selectedCategoryName.equalsIgnoreCase(p.getCategoryName())))
@@ -59,7 +61,7 @@ public class MobileCatalogController {
     @GetMapping("/products/{id}")
     public MobileProductDetailResponse productDetail(@org.springframework.web.bind.annotation.PathVariable String id) {
         Product product = products.findById(id)
-                .filter(p -> p.getStatus() == ProductStatus.ACTIVE)
+                .filter(publicEligibility::allowed)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.NOT_FOUND, "Product not found."));
         var profile = vendorProfiles.findByUserId(product.getVendorUserId()).orElse(null);

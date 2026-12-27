@@ -27,6 +27,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class ProductController {
+    @org.springframework.beans.factory.annotation.Autowired private com.asmj.marketplace.product.PublicProductEligibility publicEligibility;
+
     private final org.springframework.data.mongodb.core.MongoTemplate mongo; private final ProductRepository products; private final UserAccountRepository users; private final CloudinaryImageService images;
     private final CategoryRepository categories; private final VendorProfileRepository vendorProfiles; private final MarketplaceOrderRepository orders; private final AuditService audit; private final MarketplaceParameterService parameters;
     public ProductController(org.springframework.data.mongodb.core.MongoTemplate mongo, ProductRepository products, UserAccountRepository users, CloudinaryImageService images,
@@ -62,6 +64,7 @@ public class ProductController {
         boolean invalidSub=!sub.isEmpty()&&(selected==null||!selected.getActiveSubcategories().contains(sub));
         java.util.List<org.springframework.data.mongodb.core.query.Criteria> filters=new java.util.ArrayList<>();
         filters.add(org.springframework.data.mongodb.core.query.Criteria.where("status").is(ProductStatus.ACTIVE));
+        filters.add(org.springframework.data.mongodb.core.query.Criteria.where("vendorUserId").in(publicEligibility.vendorIds()));
         if(selected!=null) {
             filters.add(new org.springframework.data.mongodb.core.query.Criteria().orOperator(
                 org.springframework.data.mongodb.core.query.Criteria.where("categoryId").is(selected.getId()),
@@ -103,7 +106,7 @@ public class ProductController {
     @GetMapping("/api/products/{id}/measurement-quote")
     @ResponseBody
     public MeasuredPricing.Quote measurementQuote(@PathVariable String id, @RequestParam int quantity) {
-        Product p=products.findById(id).filter(x->x.getStatus()==ProductStatus.ACTIVE).orElseThrow();
+        Product p=products.findById(id).filter(publicEligibility::allowed).orElseThrow();
         try { return MeasuredPricing.quote(p,quantity); }
         catch (IllegalArgumentException ex) { throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,ex.getMessage()); }
     }
