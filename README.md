@@ -1,3 +1,9 @@
+## Vendor approval visibility correction
+- Corrected the public product repository query return type to Page, matching homepage, mobile and AI callers.
+- Previous patch contained a compile-time List/Page mismatch and must not be treated as a deployable build.
+- Public results still require ACTIVE products belonging to enabled, approved vendors. No records are deleted.
+- Live deployment and approval-state regression testing remain pending.
+
 ## Latest update — Public vendor approval gate
 - Homepage, public catalog, product detail, measurement quote, mobile catalog and AI product search restrict products to approved, enabled vendor accounts and active products.
 - Existing product records are retained. Previously published products become visible again only when their vendor is eligible.
