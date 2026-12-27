@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @ControllerAdvice
 public class CurrentUserAdvice {
-    private final UserAccountRepository users; private final AdvertisingService advertising; private final com.asmj.marketplace.notification.NotificationService notifications;
-    public CurrentUserAdvice(UserAccountRepository users, AdvertisingService advertising, com.asmj.marketplace.notification.NotificationService notifications) { this.users = users; this.advertising = advertising; this.notifications = notifications; }
+    private final com.asmj.marketplace.repository.CategoryRepository categories; private final UserAccountRepository users; private final AdvertisingService advertising; private final com.asmj.marketplace.notification.NotificationService notifications;
+    public CurrentUserAdvice(com.asmj.marketplace.repository.CategoryRepository categories, UserAccountRepository users, AdvertisingService advertising, com.asmj.marketplace.notification.NotificationService notifications) { this.categories = categories; this.users = users; this.advertising = advertising; this.notifications = notifications; }
 
     /**
      * Resolve Spring Security's deferred CSRF token while the response is still uncommitted.
@@ -34,6 +34,7 @@ public class CurrentUserAdvice {
 
     @ModelAttribute
     public void addSignedInUser(Principal principal, Model model, HttpServletRequest request) {
+        model.addAttribute("navigationProductCategories", categories.findByActiveTrueOrderByNameAsc());
         Map<String,List<AdCampaign>> slots = new HashMap<>();
         // Always expose every supported placement, even when no live campaign exists.
         // Thymeleaf's map-property syntax throws when a key is absent.

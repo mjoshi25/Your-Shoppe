@@ -27,52 +27,76 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class ProductController {
-    private final ProductRepository products; private final UserAccountRepository users; private final CloudinaryImageService images;
+    private final org.springframework.data.mongodb.core.MongoTemplate mongo; private final ProductRepository products; private final UserAccountRepository users; private final CloudinaryImageService images;
     private final CategoryRepository categories; private final VendorProfileRepository vendorProfiles; private final MarketplaceOrderRepository orders; private final AuditService audit; private final MarketplaceParameterService parameters;
-    public ProductController(ProductRepository products, UserAccountRepository users, CloudinaryImageService images,
+    public ProductController(org.springframework.data.mongodb.core.MongoTemplate mongo, ProductRepository products, UserAccountRepository users, CloudinaryImageService images,
                              CategoryRepository categories, VendorProfileRepository vendorProfiles, MarketplaceOrderRepository orders, AuditService audit, MarketplaceParameterService parameters){
-        this.products=products;this.users=users;this.images=images;this.categories=categories;this.vendorProfiles=vendorProfiles;this.orders=orders;this.audit=audit;this.parameters=parameters;
+        this.mongo=mongo;this.products=products;this.users=users;this.images=images;this.categories=categories;this.vendorProfiles=vendorProfiles;this.orders=orders;this.audit=audit;this.parameters=parameters;
     }
 
     private boolean requireApproval(){ return parameters.getBoolean("products.require-approval", true); }
 
-    @GetMapping("/products") public String publicProducts(@RequestParam(required=false) String categoryId,@RequestParam(required=false) String subcategoryName,@RequestParam(required=false) String category,@RequestParam(required=false) String q,Model model){
-        java.util.List<Product> visible=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE);
-        if(categoryId!=null&&!categoryId.isBlank())visible=visible.stream().filter(p->categoryId.equals(p.getCategoryId())).toList();
-        if(category!=null&&!category.isBlank()){
-            java.util.Set<String> terms=productCategoryTerms(category);
-            visible=visible.stream().filter(p->matchesProductCategory(p,terms)).toList();
+    @GetMapping("/products")
+    public String publicProducts(@RequestParam(required=false) String categoryId,
+            @RequestParam(required=false) String subcategoryName, @RequestParam(required=false) String category,
+            @RequestParam(required=false) String q, Model model) {
+        java.util.List<Category> activeCategories=categories.findByActiveTrueOrderByNameAsc();
+        Category selected=null;
+        String requested=categoryId!=null&&!categoryId.isBlank()?categoryId.trim():category;
+        boolean invalidCategory=false;
+        if(requested!=null&&!requested.isBlank()) {
+            selected=activeCategories.stream().filter(c->requested.equals(c.getId())).findFirst().orElse(null);
+            if(selected==null&&(categoryId==null||categoryId.isBlank())) {
+                String alias=switch(requested.toLowerCase(java.util.Locale.ROOT)) {
+                    case "daily-essentials" -> "Grocery & Food";
+                    case "fashion" -> "Fashion & Clothing";
+                    case "home-kitchen" -> "Home & Kitchen";
+                    case "stationery" -> "Books & Stationery";
+                    default -> requested;
+                };
+                selected=activeCategories.stream().filter(c->categorySlug(c.getName()).equals(requested)||c.getName().equalsIgnoreCase(alias)).findFirst().orElse(null);
+            }
+            invalidCategory=selected==null;
         }
-        if(subcategoryName!=null&&!subcategoryName.isBlank())visible=visible.stream().filter(p->subcategoryName.equals(p.getSubcategoryName())).toList();
-        if(q!=null&&!q.isBlank()){String term=q.trim().toLowerCase();visible=visible.stream().filter(p->(p.getName()!=null&&p.getName().toLowerCase().contains(term))||(p.getDescription()!=null&&p.getDescription().toLowerCase().contains(term))).toList();}
-        model.addAttribute("products",visible);model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());model.addAttribute("selectedCategory",categoryId==null?"":categoryId);model.addAttribute("selectedCategoryKey",category==null?"":category);model.addAttribute("selectedCategoryLabel",productCategoryLabel(category));model.addAttribute("selectedSubcategory",subcategoryName==null?"":subcategoryName);model.addAttribute("searchTerm",q==null?"":q);return "product/catalog";
+        String sub=subcategoryName==null?"":subcategoryName.trim();
+        boolean invalidSub=!sub.isEmpty()&&(selected==null||!selected.getActiveSubcategories().contains(sub));
+        java.util.List<org.springframework.data.mongodb.core.query.Criteria> filters=new java.util.ArrayList<>();
+        filters.add(org.springframework.data.mongodb.core.query.Criteria.where("status").is(ProductStatus.ACTIVE));
+        if(selected!=null) {
+            filters.add(new org.springframework.data.mongodb.core.query.Criteria().orOperator(
+                org.springframework.data.mongodb.core.query.Criteria.where("categoryId").is(selected.getId()),
+                new org.springframework.data.mongodb.core.query.Criteria().andOperator(
+                    org.springframework.data.mongodb.core.query.Criteria.where("categoryId").in(null,""),
+                    org.springframework.data.mongodb.core.query.Criteria.where("categoryName").regex("^"+java.util.regex.Pattern.quote(selected.getName())+"$","i"))));
+        }
+        if(!sub.isEmpty()&&!invalidSub) filters.add(org.springframework.data.mongodb.core.query.Criteria.where("subcategoryName").is(sub));
+        String search=q==null?"":q.trim();
+        if(!search.isEmpty()) {
+            for(String word:search.split("\\s+")) {
+                java.util.regex.Pattern pattern=java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(word),java.util.regex.Pattern.CASE_INSENSITIVE|java.util.regex.Pattern.UNICODE_CASE);
+                filters.add(new org.springframework.data.mongodb.core.query.Criteria().orOperator(
+                    org.springframework.data.mongodb.core.query.Criteria.where("name").regex(pattern),
+                    org.springframework.data.mongodb.core.query.Criteria.where("description").regex(pattern),
+                    org.springframework.data.mongodb.core.query.Criteria.where("categoryName").regex(pattern),
+                    org.springframework.data.mongodb.core.query.Criteria.where("subcategoryName").regex(pattern)));
+            }
+        }
+        java.util.List<Product> visible=java.util.List.of();
+        if(!invalidCategory&&!invalidSub) {
+            org.springframework.data.mongodb.core.query.Query query=new org.springframework.data.mongodb.core.query.Query(
+                new org.springframework.data.mongodb.core.query.Criteria().andOperator(filters));
+            query.with(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC,"createdAt"));
+            visible=mongo.find(query,Product.class);
+        }
+        model.addAttribute("products",visible);model.addAttribute("categories",activeCategories);
+        model.addAttribute("selectedCategory",selected==null?"":selected.getId());
+        model.addAttribute("selectedCategoryLabel",selected==null?"":selected.getName());
+        model.addAttribute("selectedSubcategory",sub);model.addAttribute("searchTerm",search);
+        model.addAttribute("categoryFilterInvalid",invalidCategory||invalidSub);
+        return "product/catalog";
     }
-    private String productCategoryLabel(String key){
-        if(key==null)return "";
-        return switch(key.trim().toLowerCase(java.util.Locale.ROOT)){
-            case "daily-essentials" -> "Daily essentials";
-            case "electronics" -> "Electronics";
-            case "fashion" -> "Fashion";
-            case "home-kitchen" -> "Home & kitchen";
-            case "stationery" -> "Stationery";
-            default -> key.replace('-',' ');
-        };
-    }
-    private java.util.Set<String> productCategoryTerms(String key){
-        String k=key.trim().toLowerCase(java.util.Locale.ROOT);
-        return switch(k){
-            case "daily-essentials" -> java.util.Set.of("grocery","groceries","food","daily essentials","essentials","household","personal care");
-            case "electronics" -> java.util.Set.of("electronics","electronic","mobile","mobiles","computer","computers","accessories","gadgets");
-            case "fashion" -> java.util.Set.of("fashion","clothing","apparel","men","women","kids","footwear","shoes");
-            case "home-kitchen" -> java.util.Set.of("home","kitchen","furniture","decor","appliance","appliances","household");
-            case "stationery" -> java.util.Set.of("stationery","books","notebooks","office","school","education supplies");
-            default -> java.util.Set.of(k.replace('-',' '));
-        };
-    }
-    private boolean matchesProductCategory(com.asmj.marketplace.product.Product p,java.util.Set<String> terms){
-        String fields=String.join(" ",java.util.Objects.toString(p.getCategoryName(),""),java.util.Objects.toString(p.getSubcategoryName(),""),
-                java.util.Objects.toString(p.getName(),""),java.util.Objects.toString(p.getDescription(),"")).toLowerCase(java.util.Locale.ROOT);
-        return terms.stream().anyMatch(fields::contains);
+    private static String categorySlug(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+","-").replaceAll("^-|-$","");
     }
 
     @GetMapping("/api/products/{id}/measurement-quote")
