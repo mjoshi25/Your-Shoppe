@@ -8,6 +8,13 @@
 - Desktop category strip scrolls independently so More services stays visible; mobile category links remain in the drawer.
 - Live deployment, database results and browser interaction still require verification.
 
+## Latest update — Same-shop continue shopping
+- Continue shopping and seller links open the current vendor storefront; empty carts use the general catalog.
+- Cross-vendor additions require explicit replacement confirmation; stock is rechecked before replacing the cart.
+- Confirmed replacement and manual clearing remove cart-specific coupon and delivery quote state.
+- Cart quantity updates cannot insert unrelated products.
+- Pending verification: Maven compilation and browser testing.
+
 ## Common documentation and release history
 
 This README is the single Markdown file for this repository. Add new release notes, fixes, deployment notes and pending items to the relevant section here; do not create separate phase or release-note Markdown files.
