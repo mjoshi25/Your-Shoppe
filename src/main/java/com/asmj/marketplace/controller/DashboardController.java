@@ -58,7 +58,8 @@ public class DashboardController {
  @GetMapping("/") public String home(Model model){
   List<Product> latest=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE,PageRequest.of(0,12)).getContent();
   List<Product> budget=products.findByStatusOrderByCreatedAtDesc(ProductStatus.ACTIVE,PageRequest.of(0,40)).getContent()
-      .stream().filter(p->p.getPrice()!=null&&p.getPrice().compareTo(new BigDecimal("499"))<=0).limit(8).toList();
+      .stream().filter(p->p.getPrice()!=null&&p.getPrice().compareTo(new BigDecimal("499"))<=0)
+      .filter(p->latest.stream().noneMatch(recent->java.util.Objects.equals(recent.getId(),p.getId()))).limit(8).toList();
   model.addAttribute("homeFeaturedProducts",latest);
   model.addAttribute("homeBudgetProducts",budget);
   return "home";

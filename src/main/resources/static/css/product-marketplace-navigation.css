@@ -19,3 +19,12 @@
 .product-department-bar a:hover{border-color:#e98a26;background:#fff6e8}
 .registration-privacy-read{margin:1rem 0;text-align:center}
 @media(max-width:850px){.product-store-hero{grid-template-columns:1fr;padding:24px 18px}.product-store-visual span{min-height:65px}.site-header .header-links{overflow-x:auto;flex-wrap:nowrap}.site-header .header-promise{display:none}}
+
+/* Phase 7: one-row desktop shopping navigation, mobile drawer remains authoritative. */
+@media (min-width: 901px){
+ .site-header .header-bottom{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+ .site-header .header-links{display:flex;flex-wrap:nowrap;align-items:center;min-width:0;gap:2px}
+ .site-header .header-nav-link,.site-header .nav-menu-trigger{padding:10px 9px;white-space:nowrap}
+ .site-header .header-promise{flex-shrink:0;margin-left:auto}
+}
+@media (max-width:900px){.site-header .header-bottom{display:none}.site-header .header-promise{display:none}}

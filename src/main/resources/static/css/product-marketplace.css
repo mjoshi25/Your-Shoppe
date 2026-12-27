@@ -1,2 +1,20 @@
 /* Product-first storefront; existing module layouts remain intact. */
 .home-redesign .market-hero{background:linear-gradient(125deg,#102c24,#174a39 60%,#e4f4d9);border-radius:24px;overflow:hidden}.home-redesign .market-hero-copy h1{font-size:clamp(2.2rem,5vw,4.3rem);line-height:1.08}.home-redesign .market-primary{background:#f6ce54;color:#173526;border-radius:12px}.home-redesign .shop-home-section{margin-block:2rem}.home-redesign .market-hero-visual{border-radius:24px}.site-header .header-search{border-radius:12px}.site-header .header-search input{min-width:0}@media(max-width:720px){.home-redesign .market-hero{border-radius:16px}.home-redesign .market-hero-copy h1{font-size:2.25rem}.home-redesign .market-hero-actions{flex-wrap:wrap}}
+
+/* Phase 7: compact storefront and progressive disclosure for non-shopping modules. */
+.home-redesign{max-width:1280px;margin-inline:auto;padding-inline:clamp(12px,2.5vw,28px)}
+.home-redesign .product-store-hero{min-height:240px;margin-block:16px 24px;padding:clamp(22px,3vw,36px)}
+.home-redesign .product-store-copy h1{font-size:clamp(2rem,3.2vw,3.2rem);max-width:23ch}
+.home-redesign .shop-home-section{margin-block:20px;padding:22px;background:#fff;border:1px solid #e8e8e8;border-radius:14px;box-shadow:none}
+.home-redesign .shop-home-heading{margin-bottom:16px}
+.home-redesign .shop-product-rail{gap:14px}
+.home-redesign .shop-mini-product{border:1px solid #e8e8e8;border-radius:12px;overflow:hidden;background:#fff}
+.home-redesign .shop-mini-image{display:block;aspect-ratio:4/3;overflow:hidden;background:#f6f6f6}
+.home-redesign .shop-mini-image img{width:100%;height:100%;object-fit:cover}
+.home-redesign .marketplace-secondary{margin:24px 0;border:1px solid #e5e5e5;border-radius:14px;background:#fff;padding:14px 20px}
+.home-redesign .marketplace-secondary>summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.home-redesign .marketplace-secondary>summary::after{content:'+';font-size:1.4rem}
+.home-redesign .marketplace-secondary[open]>summary::after{content:'−'}
+.home-redesign .marketplace-secondary>summary span{font-size:.85rem;font-weight:400;color:#666;margin-right:auto}
+.home-redesign .marketplace-secondary[open]>section{margin-top:20px}
+@media(max-width:700px){.home-redesign .product-store-hero{grid-template-columns:1fr;min-height:0}.home-redesign .product-store-visual{display:none}.home-redesign .shop-home-section{padding:14px}.home-redesign .marketplace-secondary{padding:12px}.home-redesign .shop-mini-image{aspect-ratio:1/1}}

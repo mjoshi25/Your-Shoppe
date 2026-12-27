@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop everyday essentials, groceries, stationery, fashion and more from independent sellers on ASMJ Shoppe."><title>ASMJ Shoppe | Shop everyday essentials</title><link rel="stylesheet" th:href="@{/css/app.css(v=93)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/immersive-experience.css(v=2)}"><link rel="stylesheet" th:href="@{/css/product-marketplace.css(v=1)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop everyday essentials, groceries, stationery, fashion and more from independent sellers on ASMJ Shoppe."><title>ASMJ Shoppe | Shop everyday essentials</title><link rel="stylesheet" th:href="@{/css/app.css(v=93)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/immersive-experience.css(v=2)}"><link rel="stylesheet" th:href="@{/css/product-marketplace.css(v=2)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
 <body class="landing-page"><header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content" tabindex="-1" class="home-redesign">
   <div th:if="${successMessage != null}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage != null}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
@@ -16,9 +16,6 @@
     <div class="product-store-copy"><span>INDIA'S PRODUCT MARKETPLACE</span><h1 id="store-title">Everything you need, from sellers you trust.</h1><p>Shop groceries, electronics, fashion, home essentials and more. Choose delivery or pickup from participating vendors.</p><div><a class="btn market-primary" th:href="@{/products}">Explore all products →</a><a class="product-store-secondary" th:href="@{/shops}">Find shops</a></div></div>
     <div class="product-store-visual" aria-hidden="true"><span>🥬</span><span>📱</span><span>👟</span><span>🏠</span><span>📚</span><span>🛍️</span></div>
   </section>
-  <nav class="product-department-bar" aria-label="Shop departments">
-    <a th:href="@{/products}">All products</a><a th:href="@{/products(category='daily-essentials')}">🥬 Groceries</a><a th:href="@{/products(category='electronics')}">📱 Electronics</a><a th:href="@{/products(category='fashion')}">👕 Fashion</a><a th:href="@{/products(category='home-kitchen')}">🏠 Home &amp; kitchen</a><a th:href="@{/products(category='stationery')}">📚 Stationery</a><a th:href="@{/shops}">🏬 Shops</a>
-  </nav>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_HERO']})}"></div>
   <div th:replace="~{advertising/slots :: banners(${adsByPlacement['HOME_CARD']})}"></div>
   <section class="shop-home-section immersive-department-section" aria-labelledby="shop-home-categories">
@@ -33,7 +30,7 @@
     </div>
   </section>
   <section class="shop-home-section" th:if="${!#lists.isEmpty(homeBudgetProducts)}" aria-labelledby="shop-home-budget">
-    <div class="shop-home-heading"><div><div class="eyebrow">VALUE FINDS</div><h2 id="shop-home-budget">Products under ₹499</h2><p>Explore currently listed products priced at ₹499 or less.</p></div><a class="home-text-link" th:href="@{/products}">See all products →</a></div>
+    <div class="shop-home-heading"><div><div class="eyebrow">VALUE FINDS</div><h2 id="shop-home-budget">Budget-friendly picks</h2><p>Explore currently listed products priced at ₹499 or less.</p></div><a class="home-text-link" th:href="@{/products}">See all products →</a></div>
     <div class="shop-product-rail">
       <article class="shop-mini-product" th:each="p : ${homeBudgetProducts}">
         <a class="shop-mini-image" th:href="@{/products/{id}(id=${p.id})}"><img th:src="${p.imageUrl}" th:alt="${p.name}" loading="lazy"></a>
@@ -51,6 +48,9 @@
     </div>
   </section>
   <form class="ad-pin-filter" method="get" th:action="@{/ads/target-pin}"><label for="adTargetPin">See local promotions</label><input id="adTargetPin" name="pinCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter PIN code" th:value="${adTargetPin}"><button class="btn btn-small ad-pin-apply" type="submit">Apply PIN</button></form>
+  <section class="seller-banner"><div><div class="eyebrow hero-kicker">FOR AMBITIOUS BUSINESSES</div><h2>Your products deserve<br>a bigger audience.</h2><p>Set up your vendor profile, list your products and grow with ASMJ Shoppe.</p></div><a class="btn seller-banner-btn" th:href="@{/register}">Become a seller <span>→</span></a><div class="seller-banner-mark">A</div></section>
+  <details class="marketplace-secondary">
+    <summary>More from ASMJ Shoppe <span>Services, careers, learning and rentals</span></summary>
   <section class="home-discovery superapp-discovery" id="explore">
     <div class="home-section-head">
       <div><div class="eyebrow">ONE PLATFORM, MANY POSSIBILITIES</div><h2>More from ASMJ Shoppe</h2><p>Shop, find local professionals, discover opportunities and connect with businesses.</p></div>
@@ -68,6 +68,7 @@
   </section>
   <section class="home-services-section"><div class="home-section-head"><div><div class="eyebrow">LOCAL PROFESSIONALS, ONE PLACE</div><h2>Other services</h2><p>Choose a service when you need a local professional or appointment.</p></div><a class="home-text-link" th:href="@{/services}">Explore services →</a></div><div class="service-category-tiles"><a th:href="@{/services(categoryName='Home Maintenance')}" class="service-category-tile"><span>🔧</span><strong>Home repair</strong><small>Electrician · Plumber · AC</small></a><a th:href="@{/services(categoryName='Healthcare')}" class="service-category-tile"><span>🩺</span><strong>Healthcare</strong><small>Doctors · Dental · Physio</small></a><a th:href="@{/services(categoryName='Beauty &amp; Personal Care')}" class="service-category-tile"><span>💇</span><strong>Beauty &amp; salon</strong><small>Home salon · Makeup</small></a><a th:href="@{/services(categoryName='Education &amp; Training')}" class="service-category-tile"><span>📚</span><strong>Education</strong><small>Tutors · Training</small></a><a th:href="@{/services(categoryName='Events &amp; Photography')}" class="service-category-tile"><span>📸</span><strong>Events</strong><small>Photography · Catering</small></a><a th:href="@{/service-provider/register}" class="service-category-tile service-provider-tile"><span>＋</span><strong>Join as a provider</strong><small>Individuals &amp; businesses</small></a></div></section>
   <section class="home-how"><div class="home-section-head centered"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>A better way to shop and sell</h2><p>Everything you need to make marketplace connections work.</p></div></div><div class="how-grid"><article class="how-card"><span class="how-number">01</span><div class="how-icon">⌕</div><h3>Find your favourites</h3><p>Search products, compare options and explore participating vendors.</p></article><article class="how-card"><span class="how-number">02</span><div class="how-icon">♡</div><h3>Connect with sellers</h3><p>Ask questions, choose fulfilment options and place an order with confidence.</p></article><article class="how-card"><span class="how-number">03</span><div class="how-icon">✦</div><h3>Grow together</h3><p>Shop from independent businesses or join as a vendor and reach new customers.</p></article></div></section>
+  </details>
   <section class="contact-query-section" id="contact-query">
     <div class="contact-query-intro"><div class="eyebrow">WE ARE HERE TO HELP</div><h2>Connect with ASMJ Shoppe</h2><p>Have a question, suggestion, partnership proposal or need assistance? Send our team a query. You can include a supporting document or image.</p><div class="contact-query-note"><strong>One-way support request</strong><span>Your query and contact details will be received by the ASMJ Shoppe team. This form does not provide live chat or a reply inbox.</span></div></div>
     <form class="contact-query-form" method="post" action="/contact-queries" enctype="multipart/form-data">
@@ -84,5 +85,5 @@
       <button class="btn contact-query-submit" type="submit">Submit query <span aria-hidden="true">→</span></button>
     </form>
   </section>
-  <section class="seller-banner"><div><div class="eyebrow hero-kicker">FOR AMBITIOUS BUSINESSES</div><h2>Your products deserve<br>a bigger audience.</h2><p>Set up your vendor profile, list your products and grow with ASMJ Shoppe.</p></div><a class="btn seller-banner-btn" th:href="@{/register}">Become a seller <span>→</span></a><div class="seller-banner-mark">A</div></section>
+
 </main><footer class="site-footer"><span>© ASMJ Shoppe</span><a th:href="@{/privacy}">Privacy policy</a><span>One Platform. Many Possibilities. — a pan-India marketplace.</span></footer></body></html>
