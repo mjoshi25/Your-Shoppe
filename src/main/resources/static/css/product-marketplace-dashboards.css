@@ -1,0 +1,16 @@
+
+/* Product marketplace customer and vendor dashboards */
+.dashboard-page .dashboard-wrap{max-width:1280px;margin-inline:auto}
+.dashboard-page .workspace-quick-nav{display:flex;flex-wrap:wrap;gap:.65rem}
+.dashboard-page .workspace-quick-nav a{border:1px solid #e6ddec;border-radius:10px;padding:.65rem .9rem;background:#fff;color:#421064;font-weight:650;text-decoration:none}
+.dashboard-page .workspace-quick-nav a:hover{border-color:#7c3b98;background:#faf6fc}
+.dashboard-page .dashboard-metrics .metric-card{border-radius:14px;border:1px solid #e8e1ed;background:#fff;transition:transform .16s,box-shadow .16s}
+.dashboard-page .dashboard-metrics .metric-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px #42106415}
+.dashboard-page .dashboard-link-card{border:1px solid #e8e1ed;border-radius:12px;background:#fff}
+.dashboard-page .dashboard-secondary{margin:1.25rem 0;border:1px solid #e8e1ed;border-radius:14px;background:#fff}
+.dashboard-page .dashboard-secondary>summary{padding:1rem 1.2rem;cursor:pointer;color:#421064;font-weight:700}
+.dashboard-page .dashboard-secondary[open]{padding-bottom:1rem}
+.dashboard-page .dashboard-secondary>section{margin:0 1rem 1rem}
+.dashboard-page .customer-dashboard-hero{border-radius:18px;background:linear-gradient(110deg,#fff4e2,#f3eafa);padding:1.5rem}
+.dashboard-page .dashboard-signout{margin-top:1.5rem}
+@media(max-width:720px){.dashboard-page .dashboard-wrap{padding-inline:1rem}.dashboard-page .workspace-quick-nav a{flex:1 1 42%;text-align:center}.dashboard-page .dashboard-secondary>section{margin-inline:.5rem}}

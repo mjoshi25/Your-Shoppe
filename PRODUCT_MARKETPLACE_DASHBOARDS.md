@@ -1,0 +1,1 @@
+Customer and vendor dashboard templates reorganized for shopping. Existing routes and metrics retained. Additional services/rentals remain available in collapsible sections. Admin dashboard unchanged. Browser, Maven and Render verification not performed.
