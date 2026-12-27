@@ -65,6 +65,13 @@ public class AdminReportsController {
     m.addAttribute("upiReferenceCount",range.stream().filter(o->o.getUpiReference()!=null&&!o.getUpiReference().isBlank()).count());
     m.addAttribute("verifiedCount",range.stream().filter(o->o.getPaymentStatus()==PaymentStatus.VERIFIED).count());
     m.addAttribute("historyOrderCount",range.stream().filter(o->o.getStatusHistory()!=null&&!o.getStatusHistory().isEmpty()).count());
+    List<MarketplaceOrder> pickup=range.stream().filter(o->"PICKUP".equalsIgnoreCase(o.getFulfilmentMethod())).toList();
+    BigDecimal pickupValue=pickup.stream().map(MarketplaceOrder::getTotal).filter(Objects::nonNull).reduce(BigDecimal.ZERO,BigDecimal::add);
+    m.addAttribute("pickupOrdersCount",pickup.size());
+    m.addAttribute("pickupOrderValue",pickupValue);
+    m.addAttribute("pickupAverageValue",pickup.isEmpty()?BigDecimal.ZERO:pickupValue.divide(BigDecimal.valueOf(pickup.size()),2,java.math.RoundingMode.HALF_UP));
+    m.addAttribute("pendingPaymentCount",range.stream().filter(o->o.getPaymentStatus()==PaymentStatus.PENDING).count());
+    m.addAttribute("pickupVendorDemand",pickup.stream().collect(java.util.stream.Collectors.groupingBy(o->o.getVendorName()==null?"Unknown vendor":o.getVendorName(),TreeMap::new,java.util.stream.Collectors.counting())));
     m.addAttribute("from",start);m.addAttribute("to",end);
     m.addAttribute("ordersCount",range.size());m.addAttribute("paidOrdersCount",paid.size());m.addAttribute("completedSales",sales);
     Instant moneyFrom=start.atStartOfDay(REPORT_ZONE).toInstant(),moneyTo=end.plusDays(1).atStartOfDay(REPORT_ZONE).toInstant();
@@ -103,10 +110,10 @@ public class AdminReportsController {
     Instant a=from.atStartOfDay(REPORT_ZONE).toInstant(),b=to.plusDays(1).atStartOfDay(REPORT_ZONE).toInstant();
     response.setContentType("text/csv;charset=UTF-8");response.setHeader("Content-Disposition","attachment; filename=asmj-shoppe-payments-refunds.csv");
     response.getOutputStream().write(new byte[]{(byte)0xEF,(byte)0xBB,(byte)0xBF});
-    StringBuilder csv=new StringBuilder("Transaction Date,Order Number,Customer,Vendor,Type,Category,Method,Amount,Reference,Note,Recorded By,Proof URL\\r\\n");
+    StringBuilder csv=new StringBuilder("Transaction Date,Order Number,Customer,Vendor,Type,Category,Method,Amount,Reference,Note,Recorded By,Evidence status\\r\\n");
     for(MarketplaceOrder o:rangeOrders(from,to))for(PaymentTransaction tx:(o.getPaymentTransactions()==null?List.<PaymentTransaction>of():o.getPaymentTransactions()))
         if(tx.getRecordedAt()!=null&&!tx.getRecordedAt().isBefore(a)&&tx.getRecordedAt().isBefore(b)){
-            csv.append(csv(String.valueOf(tx.getRecordedAt()))).append(',').append(csv(o.getOrderNumber())).append(',').append(csv(o.getCustomerName())).append(',').append(csv(o.getVendorName())).append(',').append(csv(tx.getType())).append(',').append(csv(tx.getCategory())).append(',').append(csv(tx.getMethod())).append(',').append(csv(String.valueOf(tx.getAmount()))).append(',').append(csv(tx.getReference())).append(',').append(csv(tx.getNote())).append(',').append(csv(tx.getRecordedBy())).append(',').append(csv(tx.getProofUrl())).append("\\r\\n");
+            csv.append(csv(String.valueOf(tx.getRecordedAt()))).append(',').append(csv(o.getOrderNumber())).append(',').append(csv(o.getCustomerName())).append(',').append(csv(o.getVendorName())).append(',').append(csv(tx.getType())).append(',').append(csv(tx.getCategory())).append(',').append(csv(tx.getMethod())).append(',').append(csv(String.valueOf(tx.getAmount()))).append(',').append(csv(tx.getReference())).append(',').append(csv(tx.getNote())).append(',').append(csv(tx.getRecordedBy())).append(',').append(csv(tx.getProofUrl()==null||tx.getProofUrl().isBlank()?"Not attached":"Attached")).append("\\r\\n");
         }
     response.getOutputStream().write(csv.toString().getBytes(StandardCharsets.UTF_8));
  }
