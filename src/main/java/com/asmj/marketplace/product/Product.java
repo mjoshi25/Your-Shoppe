@@ -21,6 +21,12 @@ public class Product {
     private boolean pickupFromShop;
     private BigDecimal price;
     private Integer stockQuantity;
+    /** Null for legacy piece-based products. Measured stock is stored in the selected base unit. */
+    private MeasurementUnit measurementUnit;
+    private Integer minimumPurchaseUnits;
+    private Integer purchaseIncrementUnits;
+    private Integer bulkThresholdUnits;
+    private BigDecimal bulkDiscountPercent;
     private String imageUrl;
     private String imagePublicId;
     @Indexed private ProductStatus status = ProductStatus.PENDING;
@@ -44,6 +50,17 @@ public class Product {
     public boolean isPickupFromShop(){return pickupFromShop;} public void setPickupFromShop(boolean v){pickupFromShop=v;}
     public BigDecimal getPrice(){return price;} public void setPrice(BigDecimal v){price=v;}
     public Integer getStockQuantity(){return stockQuantity;} public void setStockQuantity(Integer v){stockQuantity=v;}
+    public MeasurementUnit getMeasurementUnit(){return measurementUnit;}
+    public void setMeasurementUnit(MeasurementUnit v){measurementUnit=v;}
+    public boolean isMeasured(){return measurementUnit!=null;}
+    public Integer getMinimumPurchaseUnits(){return minimumPurchaseUnits;}
+    public void setMinimumPurchaseUnits(Integer v){minimumPurchaseUnits=v;}
+    public Integer getPurchaseIncrementUnits(){return purchaseIncrementUnits;}
+    public void setPurchaseIncrementUnits(Integer v){purchaseIncrementUnits=v;}
+    public Integer getBulkThresholdUnits(){return bulkThresholdUnits;}
+    public void setBulkThresholdUnits(Integer v){bulkThresholdUnits=v;}
+    public BigDecimal getBulkDiscountPercent(){return bulkDiscountPercent;}
+    public void setBulkDiscountPercent(BigDecimal v){bulkDiscountPercent=v;}
     public String getImageUrl(){return imageUrl;} public void setImageUrl(String v){imageUrl=v;}
     public String getImagePublicId(){return imagePublicId;} public void setImagePublicId(String v){imagePublicId=v;}
     public ProductStatus getStatus(){return status;} public void setStatus(ProductStatus v){status=v;}

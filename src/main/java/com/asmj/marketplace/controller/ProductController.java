@@ -6,6 +6,7 @@ import com.asmj.marketplace.model.UserAccount;
 import com.asmj.marketplace.model.Category;
 import com.asmj.marketplace.model.VendorProfile;
 import com.asmj.marketplace.product.Product;
+import com.asmj.marketplace.product.MeasuredPricing;
 import com.asmj.marketplace.product.ProductRepository;
 import com.asmj.marketplace.product.ProductStatus;
 import com.asmj.marketplace.repository.UserAccountRepository;
@@ -74,6 +75,13 @@ public class ProductController {
         return terms.stream().anyMatch(fields::contains);
     }
 
+    @GetMapping("/api/products/{id}/measurement-quote")
+    @ResponseBody
+    public MeasuredPricing.Quote measurementQuote(@PathVariable String id, @RequestParam int quantity) {
+        Product p=products.findById(id).filter(x->x.getStatus()==ProductStatus.ACTIVE).orElseThrow();
+        try { return MeasuredPricing.quote(p,quantity); }
+        catch (IllegalArgumentException ex) { throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,ex.getMessage()); }
+    }
     @GetMapping("/vendor/products") public String vendorProducts(Principal principal,Model model){UserAccount u=users.findByEmailIgnoreCase(principal.getName()).orElseThrow();model.addAttribute("products",products.findByVendorUserIdOrderByCreatedAtDesc(u.getId()));return "vendor/products";}
     @GetMapping("/vendor/products/new") public String newProduct(Model model, Principal principal){
         model.addAttribute("product",new Product()); model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());
@@ -123,7 +131,7 @@ public class ProductController {
         for(String line:raw.split("\\r?\\n")){String x=line.trim();if(x.isEmpty())continue;String[] p=x.split("\\|");if(p.length!=4)throw new IllegalArgumentException("Slot format must be DAY|HH:mm|HH:mm|capacity, one slot per line.");try{java.time.DayOfWeek.valueOf(p[0].trim().toUpperCase(java.util.Locale.ROOT));java.time.LocalTime start=java.time.LocalTime.parse(p[1].trim()),end=java.time.LocalTime.parse(p[2].trim());int cap=Integer.parseInt(p[3].trim());if(!end.isAfter(start)||cap<1||cap>500)throw new IllegalArgumentException();slots.add(p[0].trim().toUpperCase(java.util.Locale.ROOT)+"|"+start+"|"+end+"|"+cap);}catch(RuntimeException ex){throw new IllegalArgumentException("Invalid slot: "+x+". Use e.g. MONDAY|09:00|11:00|5.");}}
         if(slots.size()>100)throw new IllegalArgumentException("You can configure up to 100 time slots per fulfilment method.");return slots;
     }
-    @PostMapping("/vendor/products") public String create(@RequestParam String name,@RequestParam String description,@RequestParam BigDecimal price,@RequestParam Integer stockQuantity,@RequestParam String categoryId,@RequestParam String subcategoryName,
+    @PostMapping("/vendor/products") public String create(@RequestParam String name,@RequestParam String description,@RequestParam BigDecimal price,@RequestParam Integer stockQuantity,@RequestParam String categoryId,@RequestParam String subcategoryName,@RequestParam(required=false) String measurementUnit,@RequestParam(required=false) Integer minimumPurchaseUnits,@RequestParam(required=false) Integer purchaseIncrementUnits,@RequestParam(required=false) Integer bulkThresholdUnits,@RequestParam(required=false) BigDecimal bulkDiscountPercent,
             @RequestParam("image") MultipartFile image,Principal principal,Model model,RedirectAttributes redirect){
         try {
             if(name==null||name.trim().length()<2||name.length()>120) throw new IllegalArgumentException("Product name must be between 2 and 120 characters.");
@@ -139,7 +147,7 @@ public class ProductController {
                 throw new IllegalArgumentException("Please configure at least one fulfilment option in Vendor Settings before adding products.");
             Map<String,Object> upload=images.uploadProductImage(image);
             Product p=new Product();p.setVendorUserId(vendor.getId());p.setVendorName(vendor.getFullName());p.setName(name.trim());p.setDescription(description==null?"":description.trim());p.setCategoryId(category.getId());p.setCategoryName(category.getName());p.setSubcategoryName(subcategoryName);
-            p.setHomeDelivery(profile.isHomeDelivery());p.setPickupFromShop(profile.isPickupFromShop());p.setPrice(price);p.setStockQuantity(stockQuantity);p.setImageUrl(String.valueOf(upload.get("secure_url")));p.setImagePublicId(String.valueOf(upload.get("public_id")));p.setStatus(requireApproval()?ProductStatus.PENDING:ProductStatus.ACTIVE);products.save(p); audit.record(vendor.getEmail(),"VENDOR","PRODUCT_CREATED","PRODUCT",p.getId(),p.getName());
+            p.setHomeDelivery(profile.isHomeDelivery());p.setPickupFromShop(profile.isPickupFromShop());p.setPrice(price);p.setStockQuantity(stockQuantity);MeasuredPricing.configure(p,measurementUnit,minimumPurchaseUnits,purchaseIncrementUnits,bulkThresholdUnits,bulkDiscountPercent);p.setImageUrl(String.valueOf(upload.get("secure_url")));p.setImagePublicId(String.valueOf(upload.get("public_id")));p.setStatus(requireApproval()?ProductStatus.PENDING:ProductStatus.ACTIVE);products.save(p); audit.record(vendor.getEmail(),"VENDOR","PRODUCT_CREATED","PRODUCT",p.getId(),p.getName());
             redirect.addFlashAttribute("successMessage",requireApproval()?"Product submitted for admin approval.":"Product published successfully.");return "redirect:/vendor/products";
          } catch(IllegalArgumentException|IllegalStateException ex){
             model.addAttribute("errorMessage",ex.getMessage());model.addAttribute("product",new Product());
@@ -156,14 +164,14 @@ public class ProductController {
         model.addAttribute("product",product); model.addAttribute("categories",categories.findByActiveTrueOrderByNameAsc());
         model.addAttribute("vendorProfile",vendorProfiles.findByUserId(vendor.getId()).orElseGet(VendorProfile::new)); return "vendor/product-form";
     }
-    @PostMapping("/vendor/products/{id}/edit") public String updateProduct(@PathVariable String id,@RequestParam String name,@RequestParam(required=false) String description,@RequestParam BigDecimal price,@RequestParam Integer stockQuantity,@RequestParam String categoryId,@RequestParam String subcategoryName,@RequestParam(value="image",required=false) MultipartFile image,Principal principal,RedirectAttributes redirect) {
+    @PostMapping("/vendor/products/{id}/edit") public String updateProduct(@PathVariable String id,@RequestParam String name,@RequestParam(required=false) String description,@RequestParam BigDecimal price,@RequestParam Integer stockQuantity,@RequestParam String categoryId,@RequestParam String subcategoryName,@RequestParam(required=false) String measurementUnit,@RequestParam(required=false) Integer minimumPurchaseUnits,@RequestParam(required=false) Integer purchaseIncrementUnits,@RequestParam(required=false) Integer bulkThresholdUnits,@RequestParam(required=false) BigDecimal bulkDiscountPercent,@RequestParam(value="image",required=false) MultipartFile image,Principal principal,RedirectAttributes redirect) {
         UserAccount vendor=users.findByEmailIgnoreCase(principal.getName()).orElseThrow(); Product p=products.findById(id).orElseThrow(); if(!vendor.getId().equals(p.getVendorUserId())) return "auth/access-denied";
         try {
             if(name==null||name.trim().length()<2||name.trim().length()>120) throw new IllegalArgumentException("Product name must be between 2 and 120 characters.");
             if(price==null||price.signum()<=0) throw new IllegalArgumentException("Enter a valid price greater than zero."); if(stockQuantity==null||stockQuantity<0) throw new IllegalArgumentException("Stock quantity cannot be negative.");
             Category category=categories.findById(categoryId).filter(Category::isActive).orElseThrow(()->new IllegalArgumentException("Please select an active category."));
             if(subcategoryName==null||!category.getActiveSubcategories().contains(subcategoryName)) throw new IllegalArgumentException("Choose an active subcategory belonging to the selected category.");
-            p.setName(name.trim());p.setDescription(description==null?"":description.trim());p.setPrice(price);p.setStockQuantity(stockQuantity);p.setCategoryId(category.getId());p.setCategoryName(category.getName());p.setSubcategoryName(subcategoryName);
+            p.setName(name.trim());p.setDescription(description==null?"":description.trim());p.setPrice(price);p.setStockQuantity(stockQuantity);MeasuredPricing.configure(p,measurementUnit,minimumPurchaseUnits,purchaseIncrementUnits,bulkThresholdUnits,bulkDiscountPercent);p.setCategoryId(category.getId());p.setCategoryName(category.getName());p.setSubcategoryName(subcategoryName);
             if(image!=null&&!image.isEmpty()){Map<String,Object> upload=images.uploadProductImage(image);p.setImageUrl(String.valueOf(upload.get("secure_url")));p.setImagePublicId(String.valueOf(upload.get("public_id")));}
             if(requireApproval())p.setStatus(ProductStatus.PENDING);else if(p.getStatus()!=ProductStatus.ARCHIVED)p.setStatus(ProductStatus.ACTIVE); products.save(p); redirect.addFlashAttribute("successMessage",p.getStatus()==ProductStatus.PENDING?"Product updated and submitted for admin review.":"Product updated.");
         } catch(IllegalArgumentException|IllegalStateException ex){redirect.addFlashAttribute("errorMessage",ex.getMessage());return "redirect:/vendor/products/"+id+"/edit";} return "redirect:/vendor/products";

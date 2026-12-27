@@ -21,14 +21,29 @@
 <div class="form-grid">
 <label class="field">Category<select id="categoryId" name="categoryId" required><option value="">Choose category</option><option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${product.categoryId == c.id}"></option></select></label>
 <label class="field">Subcategory<select id="subcategoryName" name="subcategoryName" required disabled><option value="">Select a category first</option></select></label>
-<label class="field">Price (INR)<input type="number" name="price" required min="0.01" step="0.01" placeholder="499.00" th:value="${product.price}"></label>
-<label class="field">Available stock<input type="number" name="stockQuantity" required min="0" step="1" th:value="${product.stockQuantity == null ? 1 : product.stockQuantity}"></label>
+<label class="field">Selling unit<select name="measurementUnit" id="measurementUnit">
+<option value="">Per piece (existing products)</option>
+<option value="GRAM" th:selected="${product.measurementUnit != null and product.measurementUnit.name() == 'GRAM'}">Weight (grams / kilograms)</option>
+<option value="MILLILITRE" th:selected="${product.measurementUnit != null and product.measurementUnit.name() == 'MILLILITRE'}">Volume (millilitres / litres)</option>
+</select></label>
+<label class="field">Price (INR, per piece or per kg/litre)<input type="number" name="price" required min="0.01" step="0.01" placeholder="499.00" th:value="${product.price}"></label>
+<label class="field">Available stock (pieces or grams/ml)<input type="number" name="stockQuantity" required min="0" step="1" th:value="${product.stockQuantity == null ? 1 : product.stockQuantity}"></label>
 </div>
+<section id="measurementFields" class="panel" hidden>
+<h2>Measurement and bulk discount</h2>
+<p>Enter stock, minimum quantity, increments and discount threshold in grams or millilitres. Example: 2 litres = 2000 ml. One optional discount slab per product.</p>
+<div class="form-grid">
+<label class="field">Minimum purchase (g/ml)<input type="number" name="minimumPurchaseUnits" min="1" step="1" th:value="${product.minimumPurchaseUnits}"></label>
+<label class="field">Purchase increment (g/ml)<input type="number" name="purchaseIncrementUnits" min="1" step="1" th:value="${product.purchaseIncrementUnits}"></label>
+<label class="field">Discount threshold (g/ml)<input type="number" name="bulkThresholdUnits" min="1" step="1" th:value="${product.bulkThresholdUnits}"></label>
+<label class="field">Bulk discount (%)<input type="number" name="bulkDiscountPercent" min="0.01" max="99.99" step="0.01" th:value="${product.bulkDiscountPercent}"></label>
+</div></section>
 <div class="notice">Fulfilment available to customers: <b th:if="${vendorProfile.homeDelivery}">Home Delivery</b><span th:if="${vendorProfile.homeDelivery and vendorProfile.pickupFromShop}"> · </span><b th:if="${vendorProfile.pickupFromShop}">Pickup from Shop</b>. <a th:href="@{/vendor/settings/fulfilment}">Change settings</a></div>
 <div class="notice" th:if="${product.imageUrl != null}"><img th:src="${product.imageUrl}" alt="Current product image" style="max-width:120px;max-height:100px;object-fit:contain"><p>Current image. Select a new file only to replace it.</p></div><label class="field">Product image (JPG, PNG or WEBP; max 5 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp" th:required="${product.id == null}"></label>
 <div class="actions"><button class="btn primary" type="submit"><span th:text="${product.id == null ? 'Save product' : 'Update product'}">Save product</span></button><a class="btn secondary" th:href="@{/vendor/products}">Cancel</a></div>
 </form></section></main>
 <script>
+const unit=document.getElementById('measurementUnit'); const fields=document.getElementById('measurementFields'); function toggleUnits(){fields.hidden=!unit.value;} unit.addEventListener('change',toggleUnits); toggleUnits();
 const category=document.getElementById('categoryId');
 const subcategory=document.getElementById('subcategoryName');
 async function loadSubcategories(selectedValue) {
