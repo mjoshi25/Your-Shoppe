@@ -28,3 +28,17 @@
  .site-header .header-promise{flex-shrink:0;margin-left:auto}
 }
 @media (max-width:900px){.site-header .header-bottom{display:none}.site-header .header-promise{display:none}}
+
+/* Category strip is the only scrollable part; fixed navigation remains clickable. */
+@media (min-width:901px){
+ .site-header .header-links{min-width:0;overflow:visible}
+ .site-header .header-links>.header-nav-link,.site-header .header-links>.nav-menu{flex:0 0 auto;min-width:0}
+ .site-header .header-category-links{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-bottom:4px}
+ .site-header .header-category-links>.header-nav-link{flex:0 0 auto}
+ .site-header .header-links>.nav-menu-end{position:relative;z-index:2}
+ .site-header .header-links>.nav-menu-end>summary{white-space:nowrap}
+}
+@media (max-width:900px){
+ .mobile-drawer-links .header-category-links{display:flex;flex-direction:column;width:100%}
+ .mobile-drawer-links .header-category-links>.header-nav-link{width:100%}
+}

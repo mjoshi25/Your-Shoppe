@@ -21,7 +21,7 @@
   <section class="shop-home-section immersive-department-section" aria-labelledby="shop-home-categories">
     <div class="shop-home-heading"><div><div class="eyebrow">START EXPLORING</div><h2 id="shop-home-categories">Shop by interest</h2><p>Discover everyday shopping and the wider ASMJ Shoppe marketplace.</p></div><a class="home-text-link" th:href="@{/products}">Browse all products →</a></div>
     <div class="shop-category-strip">
-      <a th:each="c : ${navigationProductCategories}" th:href="@{/products(categoryId=${c.id})}"><span aria-hidden="true">🛍️</span><b th:text="${c.name}">Category</b><small>Explore products</small></a>
+      <a th:each="c : ${navigationProductCategories}" th:href="@{/products(category=${c.name})}"><span aria-hidden="true">🛍️</span><b th:text="${c.name}">Category</b><small>Explore products</small></a>
     </div>
   </section>
   <section class="shop-home-section" th:if="${!#lists.isEmpty(homeBudgetProducts)}" aria-labelledby="shop-home-budget">

@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${shopName+' | ASMJ Shoppe'}">Shop</title><link rel="stylesheet" th:href="@{/css/app.css(v=78)}"><link rel="stylesheet" th:href="@{/css/phase5-6-marketplace.css(v=2)}"></head><body>
+<header th:replace="~{fragments/layout :: header}"></header><main class="dashboard-wrap shop-directory" style="max-width:1180px;margin:34px auto;padding:0 18px 50px">
+<p><a th:href="@{/shops}">← All shops</a></p><h1 th:text="${shopName}">Shop</h1><p>Available products from this approved seller.</p>
+<div class="shop-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px">
+<article th:each="p : ${products}" style="background:white;border:1px solid #e5e5e5;border-radius:14px;padding:16px"><a th:href="@{/products/{id}(id=${p.id})}"><img th:if="${p.imageUrl != null and !#strings.isEmpty(p.imageUrl)}" th:src="${p.imageUrl}" th:alt="${p.name}" style="width:100%;height:180px;object-fit:contain"><h2 th:text="${p.name}">Product</h2></a><p th:text="${p.categoryName}"></p><a class="btn secondary" th:href="@{/products/{id}(id=${p.id})}">View product</a></article>
+</div></main></body></html>

@@ -27,8 +27,35 @@ public class ShopAdvertisingController {
  @Value("${app.shop-advertising.duration-days:30}") private int durationDays;
  public ShopAdvertisingController(ShopAdvertisementRepository a,ShopAdCategoryRepository sc,UserAccountRepository u,VendorProfileRepository vp,ProductRepository p,AdvertisingSettingsRepository as,CloudinaryImageService up,AuditService au,NotificationService ns){ads=a;shopCategories=sc;users=u;profiles=vp;products=p;adSettings=as;uploads=up;audit=au;notifications=ns;}
 
- @GetMapping("/shops") public String directory(@RequestParam(required=false) String q,@RequestParam(required=false) String category,Model m){List<ShopAdvertisement> live=ads.findAll().stream().filter(this::isLiveAndVendorApproved).filter(a->q==null||q.isBlank()||(a.getShopName()!=null&&a.getShopName().toLowerCase(Locale.ROOT).contains(q.trim().toLowerCase(Locale.ROOT)))).filter(a->category==null||category.isBlank()||category.equals(a.getCategoryId())).sorted(Comparator.comparing(ShopAdvertisement::getCreatedAt).reversed()).toList();m.addAttribute("shops",live);m.addAttribute("categories",shopCategories.findByActiveTrueOrderByNameAsc());m.addAttribute("q",q);m.addAttribute("selectedCategory",category);return "shops/directory";}
+ @GetMapping("/shops") public String directory(@RequestParam(required=false) String q,@RequestParam(required=false) String category,Model m){List<ShopAdvertisement> live=ads.findAll().stream().filter(this::isLiveAndVendorApproved).filter(a->q==null||q.isBlank()||(a.getShopName()!=null&&a.getShopName().toLowerCase(Locale.ROOT).contains(q.trim().toLowerCase(Locale.ROOT)))).filter(a->category==null||category.isBlank()||category.equals(a.getCategoryId())).sorted(Comparator.comparing(ShopAdvertisement::getCreatedAt).reversed()).toList();m.addAttribute("shops",live);m.addAttribute("categories",shopCategories.findByActiveTrueOrderByNameAsc());m.addAttribute("q",q);m.addAttribute("selectedCategory",category);m.addAttribute("vendorShops",publicVendorShops(q,category));return "shops/directory";}
  @GetMapping("/shops/{id}") public String storefront(@PathVariable String id,Model m){ShopAdvertisement ad=ads.findById(id).filter(this::isLiveAndVendorApproved).orElse(null);if(ad==null)return "redirect:/shops";ad.setClicks(ad.getClicks()+1);ads.save(ad);List<Product> available=products.findByVendorUserIdOrderByCreatedAtDesc(ad.getVendorUserId()).stream().filter(p->p.getStatus()==ProductStatus.ACTIVE).filter(p->p.getStockQuantity()==null||p.getStockQuantity()>0).toList();m.addAttribute("shopAd",ad);m.addAttribute("products",available);m.addAttribute("profile",profiles.findByUserId(ad.getVendorUserId()).orElse(null));return "shops/storefront";}
+ 
+ private List<Map<String,Object>> publicVendorShops(String q,String category){
+  if(category!=null&&!category.isBlank()) return List.of();
+  List<Map<String,Object>> result=new ArrayList<>();
+  for(UserAccount u:users.findByRoleOrderByCreatedAtDesc(Role.ROLE_VENDOR)){
+   if(!u.isEnabled()||u.getVendorStatus()!=VendorStatus.APPROVED) continue;
+   List<Product> items=publicVendorProducts(u.getId());
+   if(items.isEmpty()) continue;
+   VendorProfile profile=profiles.findByUserId(u.getId()).orElse(null);
+   String name=profile!=null&&profile.getBusinessName()!=null&&!profile.getBusinessName().isBlank()?profile.getBusinessName():u.getFullName();
+   if(name==null||name.isBlank()) continue;
+   if(q!=null&&!q.isBlank()&&!name.toLowerCase(Locale.ROOT).contains(q.trim().toLowerCase(Locale.ROOT))) continue;
+   Map<String,Object> shop=new LinkedHashMap<>();shop.put("id",u.getId());shop.put("name",name);shop.put("productCount",items.size());result.add(shop);
+  }
+  return result;
+ }
+ private List<Product> publicVendorProducts(String vendorId){
+  return products.findByVendorUserIdOrderByCreatedAtDesc(vendorId).stream().filter(p->p.getStatus()==ProductStatus.ACTIVE).filter(p->p.getStockQuantity()==null||p.getStockQuantity()>0).toList();
+ }
+ @GetMapping("/shops/vendor/{vendorId}") public String publicVendorStore(@PathVariable String vendorId,Model m){
+  UserAccount u=users.findById(vendorId).filter(v->v.isEnabled()&&v.getRole()==Role.ROLE_VENDOR&&v.getVendorStatus()==VendorStatus.APPROVED).orElse(null);
+  if(u==null)return "redirect:/shops";
+  List<Product> items=publicVendorProducts(vendorId);if(items.isEmpty())return "redirect:/shops";
+  VendorProfile profile=profiles.findByUserId(vendorId).orElse(null);
+  String name=profile!=null&&profile.getBusinessName()!=null&&!profile.getBusinessName().isBlank()?profile.getBusinessName():u.getFullName();
+  m.addAttribute("shopName",name);m.addAttribute("products",items);return "shops/public-storefront";
+ }
  @GetMapping("/shops/impression/{id}") @ResponseBody public String impression(@PathVariable String id){ads.findById(id).filter(this::isLiveAndVendorApproved).ifPresent(a->{a.setImpressions(a.getImpressions()+1);ads.save(a);});return "ok";}
 
  @GetMapping("/vendor/shop-advertising") public String vendorAds(Principal p,Model m){UserAccount u=current(p);m.addAttribute("ads",ads.findByVendorUserIdOrderByCreatedAtDesc(u.getId()));m.addAttribute("categories",shopCategories.findByActiveTrueOrderByNameAsc());m.addAttribute("price",price);m.addAttribute("durationDays",durationDays);m.addAttribute("settings",currentSettings());return "shops/vendor-advertising";}

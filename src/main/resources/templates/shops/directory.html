@@ -71,7 +71,7 @@
     </section>
 
     <h2 class="section-title">
-        All advertised shops
+        Featured advertised shops
         <small th:text="${#lists.size(shops)+' shops'}"></small>
     </h2>
 
@@ -108,9 +108,16 @@
 
     <p class="empty-state"
        th:if="${#lists.isEmpty(shops)}">
-        No active shop advertisements found. Try another shop name or category.
+        No active shop advertisements match these filters.
     </p>
 
+<section class="shop-directory-sellers" th:if="${selectedCategory == null or selectedCategory == ''}">
+<h2 class="section-title">Approved shops with available products <small th:text="${#lists.size(vendorShops)+' shops'}"></small></h2>
+<div class="shop-grid" th:unless="${#lists.isEmpty(vendorShops)}">
+<a class="shop-card" th:each="shop : ${vendorShops}" th:href="@{/shops/vendor/{id}(id=${shop.id})}"><div class="shop-card-body"><span class="shop-category">Approved seller</span><h3 th:text="${shop.name}">Shop</h3><p th:text="${shop.productCount+' available products'}"></p><b>Visit shop →</b></div></a>
+</div>
+<p class="empty-state" th:if="${#lists.isEmpty(vendorShops)}">No approved shops with available products match your search. <a th:href="@{/products}">Browse all products</a></p>
+</section>
 </main>
 
 <style>

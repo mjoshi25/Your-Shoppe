@@ -1,6 +1,13 @@
 # ASMJ Shoppe
 
 
+## Latest update — Shops and navigation overlap
+- Shops directory now distinguishes paid advertised shops from approved sellers with active, available products.
+- Public seller storefront shows only public product information and preserves the existing paid advertisement approval workflow.
+- Category links use readable category names instead of raw database IDs.
+- Desktop category strip scrolls independently so More services stays visible; mobile category links remain in the drawer.
+- Live deployment, database results and browser interaction still require verification.
+
 ## Common documentation and release history
 
 This README is the single Markdown file for this repository. Add new release notes, fixes, deployment notes and pending items to the relevant section here; do not create separate phase or release-note Markdown files.
