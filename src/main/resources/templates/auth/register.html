@@ -39,7 +39,7 @@
         <label class="auth-terms-consent"><input type="checkbox" th:field="*{privacyAccepted}" required><span>I have read and agree to the <a th:href="@{/privacy}" target="_blank" rel="noopener">Privacy Policy</a>.</span></label><small class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}"></small>
         <div class="registration-actions auth-register-actions"><button class="btn primary" type="submit" th:formaction="@{/register/customer}">Create customer account <span aria-hidden="true">→</span></button><button class="btn secondary" type="submit" th:formaction="@{/register/vendor}">Apply as vendor <span aria-hidden="true">→</span></button></div>
         <p class="auth-vendor-note">Vendor applications start in Pending status. Admin approval is required before products can be listed or orders accepted.</p>
-      </form>
+      </form><p class="registration-privacy-read"><a th:href="@{/privacy}" target="_blank" rel="noopener">Read the full Privacy Policy before registering</a></p>
       <p class="auth-switch-text">Already have an account? <a th:href="@{/login}">Sign in</a></p>
     </section>
     <footer class="auth-register-footer">ASMJ Shoppe <span>·</span> One Platform. Many Possibilities.</footer>

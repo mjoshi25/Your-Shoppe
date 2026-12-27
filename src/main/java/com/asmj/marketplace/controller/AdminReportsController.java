@@ -57,9 +57,14 @@ public class AdminReportsController {
             vendorSales.merge(o.getVendorName()==null?"Vendor":o.getVendorName(),amount,BigDecimal::add);
             LocalDate day=o.getCreatedAt()==null?start:o.getCreatedAt().atZone(REPORT_ZONE).toLocalDate();
             dailySales.merge(day,amount,BigDecimal::add);
-            if(o.getItems()!=null)for(OrderItem item:o.getItems())topProducts.merge(item.getProductName()==null?"Product":item.getProductName(),(long)Math.max(0,item.getQuantity()),Long::sum);
+            if(o.getItems()!=null)for(OrderItem item:o.getItems())if(item.getMeasurementUnit()==null||item.getMeasurementUnit().isBlank())topProducts.merge(item.getProductName()==null?"Product":item.getProductName(),(long)Math.max(0,item.getQuantity()),Long::sum);
         }
     }
+    // Order-cohort monitoring: no payment evidence URLs or customer details are exposed here.
+    m.addAttribute("proofSubmittedCount",range.stream().filter(o->o.getPaymentProofUrl()!=null&&!o.getPaymentProofUrl().isBlank()).count());
+    m.addAttribute("upiReferenceCount",range.stream().filter(o->o.getUpiReference()!=null&&!o.getUpiReference().isBlank()).count());
+    m.addAttribute("verifiedCount",range.stream().filter(o->o.getPaymentStatus()==PaymentStatus.VERIFIED).count());
+    m.addAttribute("historyOrderCount",range.stream().filter(o->o.getStatusHistory()!=null&&!o.getStatusHistory().isEmpty()).count());
     m.addAttribute("from",start);m.addAttribute("to",end);
     m.addAttribute("ordersCount",range.size());m.addAttribute("paidOrdersCount",paid.size());m.addAttribute("completedSales",sales);
     Instant moneyFrom=start.atStartOfDay(REPORT_ZONE).toInstant(),moneyTo=end.plusDays(1).atStartOfDay(REPORT_ZONE).toInstant();
