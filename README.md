@@ -1,3 +1,9 @@
+## Vendor approval enforcement follow-up
+- Public homepage results require active products and currently approved, enabled vendor accounts.
+- Eligibility reads the users collection with explicit role, approval and enabled criteria; individual products are checked against their current vendor account.
+- Cart additions, checkout display and order placement recheck eligibility. Existing product records are retained.
+- Previous visibility patch was not live-verified; confirm Render build and test pending/approved/disabled vendors against production data.
+
 ## Vendor approval visibility correction
 - Corrected the public product repository query return type to Page, matching homepage, mobile and AI callers.
 - Previous patch contained a compile-time List/Page mismatch and must not be treated as a deployable build.
