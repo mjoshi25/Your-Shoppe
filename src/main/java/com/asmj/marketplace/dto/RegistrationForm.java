@@ -15,6 +15,9 @@ public class RegistrationForm {
     @Size(max = 20)
     private String mobile;
 
+    @jakarta.validation.constraints.AssertTrue(message="You must agree to the Privacy Policy")
+    private boolean privacyAccepted;
+    public boolean isPrivacyAccepted(){return privacyAccepted;} public void setPrivacyAccepted(boolean v){privacyAccepted=v;}
     private boolean termsAccepted;
     @Size(max = 24) private String referralCode;
 

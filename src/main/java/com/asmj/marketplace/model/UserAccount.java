@@ -28,6 +28,8 @@ public class UserAccount {
     private VendorStatus vendorStatus = VendorStatus.NOT_APPLICABLE;
     private boolean enabled = true;
     private Instant createdAt = Instant.now();
+    private boolean privacyAccepted; private String acceptedPrivacyVersion; private Instant privacyAcceptedAt;
+    public boolean isPrivacyAccepted(){return privacyAccepted;} public void setPrivacyAccepted(boolean v){privacyAccepted=v;} public String getAcceptedPrivacyVersion(){return acceptedPrivacyVersion;} public void setAcceptedPrivacyVersion(String v){acceptedPrivacyVersion=v;} public Instant getPrivacyAcceptedAt(){return privacyAcceptedAt;} public void setPrivacyAcceptedAt(Instant v){privacyAcceptedAt=v;}
     private boolean termsAccepted;
     private String acceptedTermsVersion;
     private Instant termsAcceptedAt;

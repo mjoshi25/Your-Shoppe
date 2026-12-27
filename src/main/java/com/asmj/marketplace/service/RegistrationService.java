@@ -75,6 +75,7 @@ public class RegistrationService {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
         if (!form.isTermsAccepted()) throw new IllegalArgumentException("You must agree to the Terms & Conditions before registering.");
+        
         UserAccount account = new UserAccount();
         account.setFullName(form.getFullName().trim());
         account.setEmail(email);
@@ -89,6 +90,7 @@ public class RegistrationService {
             }
             account.setReferredByUserId(referrer.getId());
         }
+        if(form.isPrivacyAccepted()){account.setPrivacyAccepted(true); account.setAcceptedPrivacyVersion("1.0"); account.setPrivacyAcceptedAt(Instant.now());}
         account.setTermsAccepted(true);
         account.setAcceptedTermsVersion("1.0");
         account.setTermsAcceptedAt(Instant.now());

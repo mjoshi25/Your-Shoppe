@@ -22,6 +22,8 @@ public class AuthController {
         this.registrationService = registrationService;
     }
 
+    @GetMapping("/privacy") public String privacy(){return "auth/privacy";}
+
     @GetMapping("/terms")
     public String terms() { return "auth/terms"; }
 
@@ -49,6 +51,7 @@ public class AuthController {
                                    BindingResult result, Model model) {
         if (result.hasErrors()) return "auth/register";
         try {
+            if(!form.isPrivacyAccepted()) throw new IllegalArgumentException("You must agree to the Privacy Policy before registering.");
             registrationService.registerCustomer(form);
             return "redirect:/login?registered";
         } catch (IllegalArgumentException ex) {
@@ -69,6 +72,7 @@ public class AuthController {
                                  BindingResult result, Model model) {
         if (result.hasErrors()) return "auth/register";
         try {
+            if(!form.isPrivacyAccepted()) throw new IllegalArgumentException("You must agree to the Privacy Policy before registering.");
             registrationService.registerVendor(form);
             return "redirect:/login?vendorPending";
         } catch (IllegalArgumentException ex) {

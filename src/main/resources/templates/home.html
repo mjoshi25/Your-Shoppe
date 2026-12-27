@@ -8,16 +8,16 @@
 <link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#421064">
 
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop products, discover local businesses, book services and rentals, and explore learning with ASMJ Shoppe."><title>ASMJ Shoppe | One Platform. Many Possibilities.</title><link rel="stylesheet" th:href="@{/css/app.css(v=93)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/immersive-experience.css(v=2)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Shop everyday essentials, groceries, stationery, fashion and more from independent sellers on ASMJ Shoppe."><title>ASMJ Shoppe | Shop everyday essentials</title><link rel="stylesheet" th:href="@{/css/app.css(v=93)}"><link rel="stylesheet" th:href="@{/css/winter-wonderland.css(v=1)}"><link rel="stylesheet" th:href="@{/css/immersive-experience.css(v=2)}"><link rel="stylesheet" th:href="@{/css/product-marketplace.css(v=1)}"><script defer th:src="@{/js/winter-wonderland.js(v=1)}"></script></head>
 <body class="landing-page"><header th:replace="~{fragments/layout :: header}"></header>
 <main id="main-content" tabindex="-1" class="home-redesign">
   <div th:if="${successMessage != null}" class="alert alert-success" role="status" th:text="${successMessage}"></div><div th:if="${errorMessage != null}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
   <section class="market-hero immersive-store-entrance" aria-label="Welcome to ASMJ Shoppe">
     <div class="market-hero-inner">
-      <div class="store-entrance-label"><span class="store-entrance-mark">A</span><span><strong>Welcome to your marketplace</strong><small>Discover a new way to shop, connect and explore</small></span><span class="store-open-indicator"><i></i> OPEN</span></div>
+      <div class="store-entrance-label"><span class="store-entrance-mark">A</span><span><strong>Welcome to your marketplace</strong><small>Groceries, essentials and more from independent sellers</small></span><span class="store-open-indicator"><i></i> OPEN</span></div>
       <div class="market-hero-copy"><div class="eyebrow hero-kicker"><span class="live-dot"></span> YOUR EVERYDAY MARKETPLACE, ALL IN ONE PLACE</div>
-        <h1>Shop local.<br><span>Discover more.</span></h1>
-        <p>Explore products from independent sellers, discover advertised shops and book vehicles with drivers. One convenient marketplace for everyday needs.</p>
+        <h1>Everyday essentials.<br><span>Delivered or ready for pickup.</span></h1>
+        <p>Discover everyday essentials, groceries and more from independent sellers. Shop by category, compare products and order directly from participating vendors.</p>
         <div class="market-hero-actions"><a class="btn market-primary" th:href="@{/products}">Shop products <span aria-hidden="true">→</span></a><a class="btn market-secondary" th:href="@{/register}">Start selling</a><a class="btn market-secondary" href="#contact-query">Contact us</a></div>
         <div class="market-trust-row"><span>✓ Vendor-reviewed marketplace</span><span>✓ Flexible fulfilment</span><span>✓ Direct seller connection</span></div>
       </div>
