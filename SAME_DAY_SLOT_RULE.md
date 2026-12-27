@@ -1,1 +1,0 @@
-Same-day pickup and delivery are allowed. Slot end must be at least one hour after current Asia/Kolkata time; already-started slots are allowed if they meet that cutoff. Server remains authoritative. Future dates, weekday and capacity checks retained. Full Maven/browser testing not performed.

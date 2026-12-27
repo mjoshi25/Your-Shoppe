@@ -1,1 +1,0 @@
-Server validates vendor-configured slot start/end in Asia/Kolkata before saving. Existing tomorrow-only booking window retained. Checkout explains the rule. Test pickup and delivery with past dates, forged POST, wrong weekday, malformed slot and valid future slot before deployment. No Maven or browser testing performed.

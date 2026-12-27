@@ -1,5 +1,23 @@
 # ASMJ Shoppe
 
+
+## Common documentation and release history
+
+This README is the single Markdown file for this repository. Add new release notes, fixes, deployment notes and pending items to the relevant section here; do not create separate phase or release-note Markdown files.
+
+### Latest update — category search and navigation
+
+- Public category navigation and homepage categories use active Admin Category Management entries.
+- Product filtering uses vendor-assigned category IDs, with exact category-name fallback for older records without IDs.
+- Search within a category remains restricted to that category; valid subcategories are scoped to the selected category.
+- Global search covers products, not shops; navigation labels should reflect that scope.
+- Validation reported for the update: ZIP integrity, HTML parsing and catalog JavaScript syntax. Maven compilation, Render deployment and live MongoDB/browser testing remain pending.
+
+### Earlier documentation
+
+The original README follows, then the previous standalone Markdown documents are preserved under their original filenames as sections. Historical notes may describe earlier behavior or incomplete work; they are not proof of the current implementation or production readiness.
+
+
 Spring Boot 3.5 / Java 17 / Thymeleaf / MongoDB Atlas marketplace application. The project includes shopping, vehicle rentals and other marketplace services, with web and Android clients sharing backend APIs.
 
 ## Development setup
@@ -283,3 +301,1473 @@ Booking requests are requests only: no payment is collected at request time. The
 - Online payment collection remains unavailable until an approved marketplace payment partner is configured. Public meet.jit.si remains the current demo/classroom provider; self-hosted Jitsi is not included in this update.
 
 Verification: source-level review and ZIP integrity check only. Maven compilation, automated tests, browser testing, MongoDB integration, and live Render verification were not run in this environment. Deploy to staging and test with one parent account and one approved tutor account before production.
+
+
+## Consolidated historical release notes and guides
+
+
+### ADMIN_PICKUP_PILOT.md
+
+Pickup-only checkout defaults on; set MARKETPLACE_DELIVERY_ENABLED=true and restart to enable delivery. Reports add pickup request count, order value, average, vendor demand and pending payments. Raw evidence URLs removed from payment CSV. Existing admin order management retained. Existing public Cloudinary evidence URLs are not secured by this change; review and migrate before real evidence use. Full Maven and browser tests not performed.
+
+
+### ASMJ_SHOPPE_PHASE_2_8_GLOBAL_NOTIFICATION_RELIABILITY_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 2.8 Global Notification Reliability
+
+## Scope
+This phase builds on Phase 2.7 and improves the shared notification experience across the application, rather than only Tutor Connect.
+
+## Changes
+- Added an authenticated web unread-count endpoint: `GET /notifications/unread-count`.
+- Updated the shared header bell to always show a count (including zero) and refresh it every 30 seconds while the page is visible.
+- Added visibility-change refresh and safe handling of transient network failures.
+- Added authenticated Android notification endpoints:
+  - `GET /api/mobile/notifications`
+  - `GET /api/mobile/notifications/unread-count`
+  - `POST /api/mobile/notifications/{id}/read`
+  - `POST /api/mobile/notifications/read-all`
+- Mobile endpoints return only notifications belonging to the authenticated account.
+- Existing notification storage, records, and existing notification-producing call sites are preserved.
+
+## Important scope boundary
+This phase improves notification count refresh and mobile access to notifications. It does not magically create notifications for every business event. Each module's business actions still need explicit event-to-notification integration and role/recipient verification. The existing code contains notification call sites for orders, approvals, complaints, vendor application chat, rental actions, emergency requests, and advertising; other workflows require a separate event coverage audit and integration.
+
+## Validation
+- Source ZIP structure checked.
+- POM XML checked.
+- Java source syntax was not compiled in this environment.
+- Maven tests, authenticated API tests, browser polling tests, Android integration tests, and Render deployment tests remain pending.
+
+
+### ASMJ_SHOPPE_PHASE_2_9_GLOBAL_NOTIFICATION_EVENT_COVERAGE_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 2.9 Global Notification Event Coverage
+
+## Base
+Built on Phase 2.8 Global Notification Reliability. Preserves the existing MongoDB notification collection, web notification list, bell polling, and Android notification APIs.
+
+## Event integrations added
+### Tutor Connect
+- New parent enquiry -> tutor
+- Enquiry messages -> other participant
+- Demo request -> tutor
+- Demo accept/decline -> parent
+- Tuition booking request -> tutor
+- Booking accept/decline -> parent
+- Tutor proposal -> parent
+- Parent acceptance -> tutor
+- Tutor application submission -> admins
+- Tutor application decision -> tutor
+- Tutor registration fee verification -> tutor
+- Tuition bill issued -> tutor
+- Tutor direct-payment declaration -> parent
+- Parent confirmation/dispute -> tutor; dispute also alerts admins
+- Tutor commission payment declaration -> admins
+- Commission verification outcome -> tutor
+- New class session -> parent
+- New assignment/test/material -> parent
+- Learner submission -> tutor
+- Grading result -> parent
+
+### Product chat
+- New buyer product enquiry -> vendor
+- New chat message -> other participant
+- Existing conversation access checks remain in place; notification open routes to the secured conversation page.
+
+### Services marketplace
+- Service provider application -> admins
+- New service booking -> provider
+- Provider accept/reject -> customer
+- Service started -> customer
+- Completion awaiting customer confirmation -> customer
+- Customer confirms completion -> provider
+- Customer cancellation -> provider
+- Customer payment submission -> provider
+- Provider payment verification -> customer
+- Service complaint -> admins
+- Complaint resolution -> customer
+- Provider/listing moderation outcome -> provider
+
+## Notification navigation
+- Added category filters for the new event families.
+- Added safe notification-open destinations for product chat, service bookings, service-provider moderation, Tutor Connect enquiries, tuition bills, and classroom updates.
+- Admin Tutor Connect bill notifications open the admin tuition billing tracker.
+- The secured destination controllers continue to enforce ownership/role checks.
+
+## Platform coverage carried forward
+Existing integrations retained for marketplace orders, order complaints, approval centre, vendor application chat, rental bookings/vehicles/drivers, emergency requests, advertising campaigns, and shop advertisements.
+
+## Known remaining coverage gaps
+This phase does not claim that every possible event in every controller now emits a notification. The following areas still need a dedicated event-by-event audit and role-based staging tests before declaring 100% coverage: product review moderation, coupon lifecycle, inventory/stock alerts, wishlist/price alerts, some vendor account/profile status changes, refunds/returns, course/event booking flows, service review/commission changes, and any new events added later.
+
+## Validation status
+- Source archive extracted and repackaged.
+- ZIP integrity check passed.
+- Maven POM XML parsed successfully.
+- Edited Java files have balanced braces and targeted source checks.
+- Maven compile/tests not run because Maven is unavailable in this environment.
+- Browser, MongoDB integration, Android app integration, and Render smoke tests remain pending.
+
+
+### CHECKOUT_SLOT_VALIDATION.md
+
+Server validates vendor-configured slot start/end in Asia/Kolkata before saving. Existing tomorrow-only booking window retained. Checkout explains the rule. Test pickup and delivery with past dates, forged POST, wrong weekday, malformed slot and valid future slot before deployment. No Maven or browser testing performed.
+
+
+### GEMINI_AI_PHASE_1_2_RELEASE_NOTES.md
+
+# ASMJ Shoppe Gemini AI – Phases 1–2 (Website foundation + customer product search)
+
+## Scope implemented
+- Added a server-side Gemini configuration under `app.ai.gemini`.
+- Added `GEMINI_AI_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_BASE_URL`, `GEMINI_AI_MAX_RESULTS`, and `GEMINI_AI_MAX_PROMPT_CHARS` environment settings.
+- Added a customer-facing AI Shopping Assistant page at `/ai/shop-assistant` and linked it from the homepage discovery shortcuts.
+- Added `POST /api/ai/shop-search`.
+- Gemini is used only to interpret a natural-language request into search terms and optional price/category filters.
+- The backend performs the actual search against the existing MongoDB `products` collection through `ProductRepository`.
+- Only `ProductStatus.ACTIVE` listings are eligible. Pending, rejected, and archived listings are never returned.
+- Product result details and links are built from actual ASMJ Shoppe `Product` records; the assistant does not create product records or fabricate catalog results.
+- If Gemini is disabled, unconfigured, or unavailable, a local query parser is used and the marketplace database search still works.
+- The API key is used only by the backend and is not sent to browser code.
+- The browser request sends the normal Spring Security CSRF token; existing browser CSRF protection remains enabled.
+
+## Render configuration
+Set these environment variables in the website Render service:
+- `GEMINI_AI_ENABLED=true`
+- `GEMINI_API_KEY=<server-side Gemini API key>`
+- `GEMINI_MODEL=gemini-2.5-flash` (changeable without a code edit)
+
+Optional:
+- `GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`
+- `GEMINI_AI_MAX_RESULTS=12`
+- `GEMINI_AI_MAX_PROMPT_CHARS=1200`
+
+Keep `GEMINI_API_KEY` secret. Do not add it to source control, browser JavaScript, Android resources, or public configuration.
+
+## Important scope boundary
+This release implements customer product discovery only. Rental, service, Tutor Connect, vendor, admin, conversation history, and Android AI flows are not yet included. They should be added in their respective phases using their existing marketplace discovery services and eligibility rules. The AI does not search Google, external stores, or public shopping websites.
+
+## Validation status
+The source archive was inspected and the implementation was added. Automated Maven compilation/tests could not be run in this environment because Maven is not installed and the repository does not include `mvnw`. Run `mvn test` locally or in the Render build pipeline before production deployment.
+
+
+### GEMINI_AI_PHASE_3_TO_5_INTELLIGENT_SEARCH.md
+
+# ASMJ Shoppe Gemini AI – Phases 3–5
+
+## Included
+- Expanded Gemini structured intent extraction for PRODUCT vs RENTAL, keywords, INR budget, vehicle seating capacity, category, ISO pickup/return dates and explicitly mentioned city.
+- Deterministic local fallback for common phrases and ISO dates when Gemini is disabled or unavailable.
+- Product results remain restricted to ACTIVE ASMJ Shoppe products.
+- Rental results remain restricted to APPROVED vehicles that pass the existing licence/insurance eligibility check.
+- Rental search can filter by minimum seating capacity and base-fare budget.
+- When pickup/return dates are supplied, vehicles with overlapping CONFIRMED or IN_PROGRESS bookings are excluded. Booking confirmation still revalidates availability in the existing booking workflow.
+- Search results include concise follow-up prompts and clear location limitations.
+- AI assistant page shows location/follow-up guidance and an improved example prompt.
+
+## Important data limitation
+The current RentalVehicle model does not contain a verified vehicle base-city/location field. Pickup and drop locations exist on RentalBooking, not on the vehicle listing. Therefore this release does not pretend to filter vehicles by city. If a city is present in a request, the assistant explains that pickup location must be confirmed with the owner. Add a verified base-city field and vendor listing UI in a separately planned data migration before enabling city-based vehicle filtering.
+
+## Budget meaning
+Rental budget filtering currently compares the requested maximum against the listing's base fare only. The final rental estimate still depends on route distance and owner confirmation. The AI assistant labels this as indicative and does not claim a final quote.
+
+## Deployment configuration
+Existing Gemini settings are unchanged:
+- GEMINI_AI_ENABLED
+- GEMINI_API_KEY
+- GEMINI_MODEL
+- GEMINI_BASE_URL
+
+## Validation
+ZIP integrity and source-level consistency checks were performed. Maven compilation and automated tests were not run in this environment because Maven is unavailable. Run `mvn clean test` before deploying.
+
+
+### GEMINI_AI_RENTAL_SEARCH_AND_LAYOUT_FIX.md
+
+# Gemini AI marketplace search – rental coverage and layout fix
+
+## What changed
+- Added rental-vehicle intent routing to the AI marketplace search endpoint.
+- Vehicle requests search the existing `rental_vehicles` collection through `RentalVehicleRepository`.
+- Results are restricted to `APPROVED` vehicles that pass the existing `RentalVehicle.isEligible()` validation (including valid driver licence and insurance dates).
+- Vehicle results link to the existing `/rentals/{id}/book` route; product searches continue to use the existing active-product repository query.
+- Search response now identifies `PRODUCT` or `RENTAL` results and keeps both result collections explicit.
+- Reworked the AI assistant page into a centered, responsive layout with separate product and rental browsing links, result cards, and mobile-friendly actions.
+- Added public security matchers for the AI page and its search endpoint.
+- Gemini API credentials remain server-side in environment variables.
+
+## Configuration
+- `GEMINI_AI_ENABLED=false` by default
+- `GEMINI_API_KEY` (server-side Render environment variable)
+- `GEMINI_MODEL=gemini-2.5-flash` by default
+
+## Validation notes
+- Source was integrated against the latest uploaded `Your-Shoppe-main (2)(4).zip` repository.
+- Repository/API wiring and route names were checked against that source.
+- Maven is not installed in this execution environment, so `mvn test` and a full compile could not be run here. Run `mvn test` before deploying.
+- Test on a staging deployment with at least one approved rental vehicle whose driver licence and insurance validity dates are current. A listing marked APPROVED but failing `isEligible()` is intentionally excluded from customer search and booking.
+
+
+## AI search entry-point restoration
+- Restored a persistent “✨ AI Search” link in the shared marketplace navigation.
+- Restored an “AI marketplace search” tile in the homepage quick links.
+- Both links navigate to the existing `/ai/shop-assistant` route; no AI search backend behavior or permissions were changed.
+
+
+### IMMERSIVE_SHOPPING_PHASE_1_2_RELEASE_NOTES.md
+
+# ASMJ Shoppe — Immersive Shopping Experience
+## Phases 1 & 2 release notes
+
+Base: ASMJ Shoppe Phase 2.9 Global Notification Event Coverage source.
+
+### Phase 1 — Shared visual foundation
+- Added `static/css/immersive-experience.css` with reusable ASMJ Shoppe immersive design tokens for color, surfaces, borders, radii, shadows and typography hierarchy.
+- Applied a consistent premium visual treatment to shared headers, search, navigation menus, form controls, panels, dashboards, cards and footers.
+- Added touch-friendly interaction styling, visible keyboard focus, reduced-motion support and responsive overflow safeguards.
+- Loaded the shared stylesheet from the common layout fragment so pages using the shared layout inherit the design system.
+
+### Phase 2 — Store entrance and homepage navigation
+- Refined the homepage hero into a branded storefront entrance with layered lighting, decorative architectural rings and a welcome/store-open identity strip.
+- Improved the hero typography, CTA treatment and product showcase hover behavior.
+- Refined primary department shortcuts into a floating department navigation surface.
+- Added consistent category tile and product rail hover/scroll behavior.
+- Preserved existing Thymeleaf routes, model attributes, product data, advertising slots, forms and security/CSRF behavior.
+- Added the shared stylesheet explicitly to the homepage because it uses a standalone document rather than the shared layout head.
+
+### Mobile and accessibility
+- Added mobile-specific storefront spacing, compact welcome strip and touch-oriented layouts.
+- Included `prefers-reduced-motion` handling and keyboard focus styling.
+- Existing mobile navigation drawer and its JavaScript were not replaced.
+
+### Not changed
+- No controller, service, repository, database schema, API, authentication, authorization, payment, order, vendor commission, Tutor Connect, rental or deployment logic was intentionally changed.
+
+### Validation
+- ZIP integrity and POM XML validation performed after packaging.
+- Template edits were checked for expected stylesheet and class references.
+- Maven compile, browser testing, mobile device testing, MongoDB integration and Render deployment were not run in this environment. Please validate these before production deployment.
+
+
+### MARKETPLACE_PHASE_7_8.md
+
+# Website phases 7–8: storefront navigation and release readiness
+
+- Public navigation has one shopping-first link row. Legacy public menus are consolidated under More services; role-specific workspace menus remain.
+- Homepage removes the duplicate category strip, retains product category tiles and product rails, moves secondary modules into a collapsed disclosure, and places seller invitation before secondary content.
+- Privacy link remains in header, mobile drawer, registration and footer.
+- Category shortcuts use the existing public catalogue filters.
+
+## Deployment verification
+1. Run Maven tests and compile against the actual production source.
+2. Verify desktop at 1024, 1280 and 1440 pixels, and mobile at 375 and 768 pixels.
+3. Verify drawer opens, closes, focus is usable, and all workspace links remain available.
+4. Verify catalogue category filters and product detail/cart/checkout flows.
+5. Verify registration privacy checkbox is required and privacy link opens.
+6. Verify payment proof authorization and atomic inventory updates before production use.
+
+This change does not implement Android or replace the existing payment/stock security review.
+
+
+### MEASURED_PRODUCT_WEBSITE_PHASE_1_2.md
+
+# Website phase 1–2: measured products and bulk discount preview
+
+Base: ASMJ_Shoppe_Tutor_Connect_Study_Help_Direct_Answer_Fix.zip supplied earlier. This is not verified as the latest Render deployment.
+
+Implemented:
+- Product measurement unit (GRAM/MILLILITRE), integer base-unit stock, minimum quantity, increment and one optional vendor-configurable discount slab.
+- Existing products remain piece-based when measurement unit is null.
+- Vendor create/edit form supports the new settings. Price is per kg/litre for measured products.
+- Server-side quote endpoint calculates subtotal, discount and total with BigDecimal.
+- Product detail preview uses the server quote. Catalog and detail prevent incorrect legacy cart additions for measured products.
+- Vendor list shows unit and stock labels.
+
+Not implemented: measured checkout/cart/order/inventory decrement, multiple discount slabs, bill/payment chat, receipts, payment audit history, admin reporting or Android. Measured products cannot yet be purchased through the legacy cart; do not advertise this as production-ready ordering.
+
+Validation: isolated javac pricing tests with a Product stub passed (2 L at ₹180 with 5% discount = ₹342, 500 ml = ₹90, invalid increment and excess stock rejected). Full Maven/Spring, Thymeleaf/browser, MongoDB and Render tests not run. Maven and wrapper unavailable in this environment.
+
+
+### PHASES_3_5_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Immersive Shopping Experience: Phases 3–5
+
+## Phase 3 – Product discovery and product details
+- Refined catalogue heading, search panel, result header and product-card presentation.
+- Added consistent product imagery surfaces, hover feedback and responsive product grid.
+- Refined product detail image, information panel, price, purchase panel and review section.
+
+## Phase 4 – Cart and checkout
+- Refined cart item and summary surfaces, empty-cart experience and checkout hierarchy.
+- Improved checkout step indicator, fulfilment/payment choice presentation and sticky desktop summary.
+- Kept existing forms, field names, actions, validation and payment choices unchanged.
+
+## Phase 5 – Order confirmation journey, tracking and customer orders
+- Refined order tracking summary and timeline presentation.
+- Improved customer order cards, status presentation and action wrapping.
+- Existing order status history, invoices, cancellation/review/payment actions remain rendered by existing templates.
+
+## Implementation notes
+- Added one dedicated stylesheet: `static/css/immersive-shopping-phases-3-5.css`.
+- Loaded it only on the six relevant customer journey templates.
+- No controller, service, repository, database, API, authentication, payment or order business-rule changes.
+- No existing routes or Thymeleaf data bindings were intentionally changed.
+
+## Validation status
+- ZIP integrity verified.
+- Maven compilation/tests not run in this environment.
+- Browser/mobile testing and Render deployment remain pending.
+- After deployment, hard-refresh the browser (Ctrl+F5) to fetch stylesheet version v1.
+
+
+### PHASES_6_8_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Immersive Shopping Experience: Phases 6–8
+
+## Phase 6 – Vendor workspace
+- Applied a consistent workspace visual system to vendor pages: products, orders, inventory, fulfilment, customers, commissions, advertising, coupons, reviews, complaints, rewards and rental management.
+- Improved workspace headings, panels, tables, forms, actions, status labels and responsive layouts.
+
+## Phase 7 – Admin workspace
+- Applied the same visual language to admin management pages, including approvals, vendors, products, orders, commissions, reports, accounts, complaints, advertising, rental and Tutor Connect administration.
+- Kept administrative controls and role restrictions in existing templates.
+
+## Phase 8 – Tutor Connect, rentals and services
+- Extended the shared design layer through the common layout to Tutor Connect pages.
+- Applied workspace styling to rental and service provider/customer pages.
+- Preserved existing module-specific layouts, Jitsi integration, booking workflows and business rules.
+
+## Implementation
+- Added `static/css/immersive-workspaces-phases-6-8.css`.
+- Linked it through the shared layout and standalone vendor/admin/rental/service pages.
+- No Java controllers, services, repositories, database models, API contracts, security rules, payment rules, or booking rules intentionally changed.
+- CSS uses responsive breakpoints and reduced-motion support.
+
+## Validation
+- ZIP integrity and stylesheet references checked.
+- Maven compilation/tests not run.
+- Role-based browser testing, mobile testing, and Render deployment remain pending.
+- Hard-refresh after deployment (Ctrl+F5).
+
+
+### PHASE_11_SHOPPING_FIRST_HOMEPAGE_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 11 Shopping-First Homepage
+
+## Implemented
+- Reworked the homepage discovery flow to put product shopping and category discovery ahead of the broader super-app directory.
+- Added a visual "Shop by interest" navigation row for daily essentials, electronics, fashion, home/kitchen, stationery, local services, vehicle rentals and Tutor Connect.
+- Added a real-data "Products under ₹499" shelf. The section only appears when active products priced at or below ₹499 exist; it does not invent discounts or crossed-out MRP.
+- Added a "Recently added products" shelf using active product listings.
+- Product cards link to the existing product detail route and show the real listing image, category, seller and price.
+- Added bounded pageable product retrieval for the homepage (12 latest active listings; up to 40 latest active listings scanned for the under-₹499 shelf).
+- Preserved existing global navigation/search, AI marketplace search, advertising slots, local promotion PIN filter, super-app discovery, services categories, contact form and seller CTA.
+- Added responsive horizontal product rails and category tiles for desktop, tablet and mobile.
+- Removed duplicate winter stylesheet inclusion and bumped homepage CSS cache version.
+
+## Guardrails
+- No fabricated ratings, discount percentages, stock promises, delivery estimates or bestseller claims.
+- Only ACTIVE products are shown.
+- Existing product detail and catalogue routes are reused.
+- No database schema or Android API changes.
+
+## Validation
+- Static source checks and POM XML parsing passed.
+- ZIP integrity verified after packaging.
+- Maven compilation, browser testing, image loading, mobile device testing and live database checks were not run in this environment. Run `mvn clean test` and test homepage rendering with active products and with an empty catalogue before deployment.
+
+
+### PHASE_12_HOMEPAGE_LAYOUT_FIX_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 12 Homepage Layout and Duplication Fix
+
+## Changes
+- Simplified the primary quick-links bar to three distinct entry points: Shop products, Discover shops, and AI marketplace search.
+- Restricted "Shop by interest" to shopping-oriented product categories; removed repeated links to Local services, Vehicle rentals and Tutor Connect. Those destinations remain available in the Explore ASMJ Shoppe section.
+- Renamed the separate services panel to "Popular service categories" and clarified its purpose as category-level service shortcuts.
+- Corrected desktop width behavior for the primary quick links and service-category section, using centered responsive widths and explicit box sizing.
+- Changed category tile layout to auto-fit the available number of shopping categories.
+- Added tablet/mobile layout rules for the quick links, shopping category strip and service tiles.
+- Bumped homepage CSS cache version to v93 so browsers request the updated styles.
+
+## Preserved
+- Existing service category routes, rentals, Tutor Connect, AI search, product shelves, advertising placements, contact form, seller CTA and marketplace navigation.
+- Existing controllers, repository queries, product data and APIs unchanged.
+
+## Validation
+- Static checks confirm no service/rental/tutor links remain duplicated in the quick-links and shopping-category sections.
+- Responsive CSS and POM XML checks passed.
+- Maven compilation and browser/device testing were not run. Deploy and hard-refresh the homepage (Ctrl+F5) to verify the CSS update.
+
+
+### PHASE_13_CATEGORY_NAVIGATION_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 13: Working Product Category Navigation
+
+## Fix
+- The five homepage "Shop by interest" tiles now link to category-specific product results instead of the unfiltered `/products` catalogue.
+- Added semantic category filters to the existing public product catalogue route:
+  - Daily essentials: grocery, food, essentials, household and personal-care terms.
+  - Electronics: electronics, mobile, computer, accessories and gadget terms.
+  - Fashion: clothing, apparel, footwear and related terms.
+  - Home & kitchen: home, kitchen, furniture, decor and appliance terms.
+  - Stationery: stationery, books, notebooks, office and school-supply terms.
+- Matching uses the product's existing category name, subcategory, product name and description, and only includes ACTIVE products.
+- Existing exact `categoryId`, subcategory and text-search filters remain supported.
+- The catalogue heading now identifies the selected homepage category and displays a category-specific empty state when no matching products are currently listed.
+- No database schema, new collection, API contract or Android changes.
+
+## Important behavior
+- Category labels are semantic groups, not newly created admin master-data categories. Products are matched using their existing listing fields.
+- If a seller's category metadata is missing or uses unrelated wording, a product may not appear under the semantic tile; admin-managed category-ID mapping can be added later if required.
+
+## Validation
+- Static source assertions and POM XML parsing passed.
+- ZIP integrity verified.
+- Maven compilation, MongoDB integration tests and browser click-through tests were not run. Test each homepage tile against representative ACTIVE listings before deployment.
+
+
+### PHASE_14_SELECTED_CATEGORY_DISPLAY_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 14: Preserve Selected Category in Catalogue
+
+## Fix
+- The category dropdown now displays the selected homepage category (for example, Fashion) instead of continuing to display "All categories".
+- The semantic category key is retained as a hidden query parameter when the customer submits a product search, so the selected category remains active after searching.
+- If the customer manually changes the category dropdown to an admin-managed category, the homepage semantic category parameter is cleared to avoid unexpectedly combining two category filters.
+- Existing category ID selection, subcategory loading and text search behavior are preserved.
+- Added a server-side display label for the five homepage semantic category keys.
+- Bumped catalogue CSS version to v94.
+
+## Validation
+- Static checks verify selected-category display, query preservation, and clearing semantic category on manual category change.
+- POM XML parsed and ZIP integrity verified.
+- Maven compilation and browser testing were not run. Verify the Fashion tile, type a search term, submit, and confirm the dropdown still shows Fashion and results remain filtered.
+
+
+### PHASE_15_AI_VEHICLE_SEARCH_IMPROVEMENT_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 15: AI Vehicle Search Intent and Empty-State Improvement
+
+## AI search matching
+- Expanded generic travel/request wording ignored by vehicle listing text matching: "travel", "travelling/traveling", "trip", "journey", "going", "take", and similar conversational terms no longer become mandatory words in a vehicle listing description.
+- This allows a request such as "need a vehicle to travel" to behave like a broad vehicle request, returning all eligible approved vehicles unless the customer specifies a real constraint such as car/SUV/bike, seating, budget, category or dates.
+- Existing approval, eligibility, confirmed/in-progress booking overlap, seat, fare and category filters remain in place.
+
+## Search result experience
+- Fixed the contradictory empty-result screen shown in the supplied screenshot.
+- When no matching listings are returned, the page now shows a clear empty state and a relevant Browse rental vehicles / Browse products link.
+- Follow-up prompts (such as asking for pickup/return dates) are now displayed only when there are actual matching listings to continue with.
+- Location caveat remains visible when the customer supplies a city because current vehicle listings do not expose a verified base-city field.
+
+## Preserved
+- Existing `/api/ai/shop-search` endpoint, response contract, Gemini interpreter, listing URLs and Android APIs.
+- No database schema or collection changes.
+
+## Validation
+- Static source checks and POM XML parsing passed; ZIP integrity verified.
+- Maven compilation, Gemini API testing, MongoDB integration testing and browser tests were not run.
+- Before deployment run `mvn clean test`; test "need a vehicle to travel", "need a car", "need a 7-seater SUV under ₹3000", and a request with no eligible listings.
+
+
+### PHASE_16_AI_SEARCH_DUPLICATE_SET_FIX_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 16: AI Vehicle Search Runtime Exception Fix
+
+## Root cause
+- `MarketplaceShopSearchService.matchesVehicle()` constructed a `Set.of(...)` stop-word set containing the string `transport` twice.
+- Java immutable `Set.of` throws `IllegalArgumentException: duplicate element` when any value is repeated, which caused `/api/ai/shop-search` to fail for vehicle searches.
+
+## Fix
+- Removed the duplicate `transport` entry while retaining the original generic transport stop-word.
+- Preserved travel-intent stop words (`travel`, `travelling`, `traveling`, `trip`, `journey`, `going`, `get`, `take`) introduced in Phase 15.
+- Preserved vehicle matching behavior: generic vehicle requests can return all eligible approved vehicles; specific vehicle terms and existing seat, budget, category and booking-overlap checks remain active.
+
+## Validation
+- Checked all `Set.of(...)` literal groups in `MarketplaceShopSearchService` for duplicate string entries; none remain.
+- Confirmed the travel-intent terms and generic-vehicle fallback remain present.
+- POM XML parsed and ZIP integrity verified.
+- Maven compilation, live Gemini requests and MongoDB integration tests were not run. Run `mvn clean test` before deployment and retest `/api/ai/shop-search` with "need a vehicle to travel".
+
+
+### PHASE_17_AI_VEHICLE_ASSIST_INTENT_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 17: AI Vehicle Search Conversational Intent Fix
+
+## Issue observed
+The customer searched "assist me on vehicle", but the AI returned no matching rental vehicles. The phrase contains conversational words that are not vehicle types and should not be treated as listing keywords.
+
+## Changes
+- Added vehicle-search term normalization to ignore conversational filler such as assist, assistance, help, support, guide, on, about and regarding.
+- Kept meaningful vehicle type words such as sedan, SUV, car, bike, van and bus as matching constraints.
+- Applied the normalization after Gemini interpretation as well as when the local fallback parser is used.
+- Expanded local fallback keyword cleanup to remove common assistance phrases and prepositions.
+- Added JUnit tests for "assist me on vehicle", "help me find a vehicle to travel", "need a vehicle for a trip", and retention of sedan/SUV keywords.
+- Existing approved/eligible vehicle checks, seating, price, category and booking-overlap filters remain unchanged.
+
+## Validation
+- Static checks confirm the normalizer is used and test cases are present.
+- No duplicate string literals remain in Set.of groups in the touched service.
+- POM XML parsed and ZIP integrity verified.
+- Maven tests were not executed in this environment. Run `mvn clean test` before deployment.
+
+
+### PHASE_18_AI_DESTINATION_KEYWORD_FIX_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 18: AI Vehicle Destination Search Fix
+
+## Issue
+A request such as "help me find a vehicle to travel to Bangalore" returned no results because the destination city could leak into Gemini's `keywords` and be treated as a required word in the vehicle listing description.
+
+## Changes
+- Vehicle search now removes the separately interpreted `location` from matching keywords before filtering listings.
+- Added a defensive cleanup for trailing destination phrases such as "to Bangalore", "in Bhubaneswar" or "near Cuttack" if the city is accidentally included in Gemini's keywords.
+- Extended the local fallback interpreter to recognize "to <city>" as a destination, while excluding common travel verbs such as "travel" and "going" from being mistaken for cities.
+- Added JUnit cases for city names present in the location field and city names leaked into the keywords.
+- The city is still not used as a vehicle base-city filter because the current rental vehicle listing model has no verified base-city field. The location remains a pickup/destination note for the user to confirm with the vehicle owner.
+- Existing vehicle subtype, seats, price, approval, eligibility and booking-overlap filters are preserved.
+
+## Validation
+- Static assertions, duplicate Set.of checks and POM XML parsing passed.
+- ZIP integrity verified.
+- Maven/JUnit execution and live Gemini/Render testing were not run. Run `mvn clean test` and test "help me find a vehicle to travel to Bangalore", "need a vehicle to travel", and "need a sedan in Bhubaneswar".
+
+
+### PHASE_1_2_VISUAL_CORRECTION_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 1 & 2 Visual Correction
+
+## Feedback addressed
+- Corrected the homepage section width and alignment system so the shopping, marketplace discovery, popular services, and how-it-works sections share a consistent centered content width.
+- Explicitly corrected the Popular service categories section geometry, heading alignment, and full-width category grid.
+- Increased visual distinction between homepage sections using consistent storefront surfaces, spacing, card treatment, and responsive layouts.
+- Refined Shop by interest category tiles and product rails.
+- Added tablet and mobile breakpoints for service categories and homepage sections.
+- Bumped the immersive stylesheet cache version to v2.
+
+## Scope and preservation
+- CSS and homepage stylesheet reference only; no controller, service, repository, database, API, payment, security, or business-rule changes.
+- Existing routes and Thymeleaf data bindings are preserved.
+
+## Validation
+- ZIP integrity verified.
+- Maven compilation and live browser/device tests were not run. Deploy to staging and hard-refresh (Ctrl+F5) to verify the rendered result.
+
+
+### PHASE_2_UNIFIED_DASHBOARD_NOTES.md
+
+# ASMJ Shoppe — Phase 2 Unified Dashboard Foundation
+
+## Scope
+Website-only dashboard foundation. Android source and mobile APIs are unchanged.
+
+## Changes
+- Added a shared role-aware workspace command bar to the existing dashboard template.
+- Added notification and account-settings shortcuts using existing `/notifications` and `/settings` routes.
+- Added role-specific quick navigation for customer, approved vendor, and admin workspaces.
+- Added dashboard role/subtitle model attributes to the existing dashboard controller handlers.
+- Added responsive dashboard foundation styling, including compact mobile navigation, cards, hover states, and reduced-motion handling.
+- Preserved existing role redirects, vendor approval checks, dashboard metrics, module links, forms, and business workflows.
+
+## Database/API impact
+- No MongoDB schema or collection changes.
+- No new API endpoints.
+- No Android changes.
+
+## Verification performed
+- Confirmed the source archive is readable and the referenced notification/settings routes exist in the source.
+- Confirmed the dashboard template contains all three role-specific quick-navigation branches.
+- Confirmed the Maven project descriptor remains present.
+
+## Not verified
+- Maven compilation and automated tests were not run because Maven and a Maven wrapper are not available in this environment.
+- Live browser rendering, role-by-role login, and Render deployment have not been performed.
+
+## Suggested local validation (Windows)
+From the `Your-Shoppe` project directory:
+
+```powershell
+mvn clean test
+mvn spring-boot:run
+```
+
+Then sign in separately as customer, approved vendor, and admin. Confirm the correct role chip and quick links appear, notifications and settings open, and all existing dashboard actions still work.
+
+
+### PHASE_5_ADMIN_DASHBOARD_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 5 Admin Dashboard
+
+## Delivered
+- Expanded the shared admin dashboard with cross-marketplace operational metrics.
+- Added pending service-provider and service-listing counts, plus active service-booking workflow count.
+- Added rental vehicle approval queue and rental booking total.
+- Added tutor applications awaiting admin review.
+- Added pending/submitted advertising payment and shop-ad review indicators.
+- Added unresolved complaint count and a recent unresolved complaint list.
+- Retained existing vendor onboarding, marketplace order/product/review metrics and existing admin navigation.
+
+## Implementation
+- Reuses existing repositories and MongoDB documents; no new collection or schema migration.
+- Existing admin pages remain the action destinations; dashboard cards are summary/navigation only.
+- Complaint preview is ordered by creation time descending.
+- No production data or deployment configuration was changed.
+
+## Verification status
+- Maven POM XML parsing and static source/template binding checks passed.
+- ZIP integrity check passed.
+- Maven compilation and browser/live deployment tests were not run in this environment.
+- Some dashboard counts use repository `findAll()` and in-memory filtering; consider dedicated count queries/pagination in the later performance phase as data volume grows.
+
+
+### PHASE_6_UNIFIED_NOTIFICATIONS_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 6 Unified Notifications
+
+## Delivered
+- Added category filters to the notifications page for orders, approvals, complaints, rental activity, advertising, shop advertisements, driver updates and emergency requests.
+- Added a visible notification category label to each item.
+- Added a clear empty state for filtered categories and a link back to all notifications.
+- Preserved the authenticated header notification bell and unread badge (the existing CurrentUserAdvice already supplies the count for signed-in users).
+- Extended secure notification destinations for rental bookings, rental vehicles, rental driver profiles and shop advertisements. Existing ownership checks remain mandatory.
+- Added visible success, error and informational feedback to the notifications page.
+- Corrected Mark all as read so it processes every unread notification for the user, not only the latest 100.
+- Added a repository query for all unread notifications. Existing notification documents remain unchanged.
+
+## Security
+- Notification records are fetched by recipient user ID.
+- Opening a notification first verifies that the signed-in user owns the notification.
+- Linked order, complaint, approval, campaign, rental and advertisement records are checked against the current user's role and ownership before redirecting.
+- Driver trip details are directed to the existing driver app workflow; no nonexistent website driver page is linked.
+
+## Scope and limitations
+- Existing target types with no website action page remain informational and return to the notifications list.
+- The page continues to show the latest 100 notifications, matching the existing repository contract.
+- No new MongoDB collections or schema migrations.
+- No changes to Android app APIs or deployment configuration.
+
+## Verification
+- Static source/template binding checks and POM XML parsing passed.
+- ZIP integrity check passed.
+- Maven compilation and browser/live deployment testing were not run because Maven is unavailable in this environment.
+
+
+### PHASE_7_UNIFIED_SEARCH_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phase 7 Unified Marketplace Search
+
+## AI vehicle-search relevance fix
+- Fixed generic vehicle requests such as "need a vehicle" so the word "vehicle" is treated as rental intent rather than a literal subtype that must appear in every listing.
+- Generic vehicle requests now return all eligible, approved vehicle listings (subject to existing seating, base-fare, category, and booking-date filters).
+- Added synonym groups for common vehicle wording:
+  - Car / automobile / auto / sedan / SUV / hatchback
+  - Bike / motorbike / motorcycle / scooter / two-wheeler
+  - Taxi / cab, van / minivan, bus / coach
+- Removed common conversational filler and rental-action words from vehicle text matching so phrases such as "I need a car", "hire a car", and "looking for a bike" do not become overly restrictive.
+- Kept the existing approval and eligibility checks, confirmed/in-progress booking overlap exclusion, price/seating/category filters, result limits, result DTOs, and booking URLs unchanged.
+- Updated the Gemini interpretation guidance to explicitly classify generic vehicle/transport requests as RENTAL.
+
+## Existing search behavior preserved
+- Existing `/api/ai/shop-search` endpoint and `/ai/shop-assistant` page are unchanged.
+- Product search still uses ACTIVE products.
+- Rental search still uses APPROVED vehicles that pass `RentalVehicle.isEligible()`.
+- No database schema, collection, migration, API response shape, or Android UI changes.
+
+## Validation
+- Source archive integrity checked before extraction.
+- Java source-level checks and POM XML parsing performed.
+- Maven compilation and live Gemini/staging tests were not run in this environment. Run `mvn clean test` in the project before deployment and verify with real approved, eligible rental listings.
+
+
+### PHASE_8_9_ANALYTICS_SECURITY_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Phases 8 & 9: Analytics, Reporting, Security & Performance
+
+## Phase 8 – Dashboard analytics and reporting
+- Expanded the existing admin Marketplace Reports page with daily verified completed-sales trend, order-status breakdown, and payment-method breakdown.
+- Preserved existing date filtering, sales, receipts/refunds, commission, vendor, product, and CSV export metrics.
+- Sales trend is grouped by order creation date in Asia/Kolkata, and uses the same verified/completed sales inclusion rule as the existing completed sales metric.
+- Added explicit explanatory copy so admins can distinguish order-date sales from vendor-recorded payment/refund transaction dates.
+- Retained the existing admin-only report routes and existing CSV export formats.
+
+## Phase 9 – Security, performance and usability
+- Replaced report-wide order `findAll` + in-memory date filtering with a date-bounded Mongo repository query.
+- Replaced report-wide commission ledger loading with a bounded week-start date query.
+- Standardized report date boundaries to Asia/Kolkata to avoid server timezone drift.
+- Limited report and CSV export windows to 366 days; invalid/reversed/oversized export requests return HTTP 400.
+- Retained role protection for `/admin/**` (ADMIN only), CSRF for browser forms, and existing security headers.
+- Retained CSV formula-injection mitigation and CSV quoting/UTF-8 BOM.
+- No database schema, collection, API response, mobile API, or Android UI changes.
+
+## Validation and deployment notes
+- Source-level assertions, repository/controller wiring checks, POM XML parse, and ZIP integrity check performed.
+- Maven compilation, MongoDB integration tests, browser accessibility checks, and live deployment tests were not run in this environment.
+- Before deployment run `mvn clean test`, then verify `/admin/reports` as ADMIN and confirm non-admin accounts receive access denied. Test both CSV exports with short and oversized date ranges.
+
+
+### PRODUCT_MARKETPLACE_DASHBOARDS.md
+
+Customer and vendor dashboard templates reorganized for shopping. Existing routes and metrics retained. Additional services/rentals remain available in collapsible sections. Admin dashboard unchanged. Browser, Maven and Render verification not performed.
+
+
+### RESUME_PHASE_1_TO_3_RELEASE_NOTES.md
+
+# ASMJ Shoppe Resume Builder — Phases 1–3
+
+Base: latest supplied `Your-Shoppe-main (3)(1).zip` repository.
+
+## Phase 1 — Resume foundation
+- Added MongoDB `career_resumes` collection via `ResumeProfile` and `ResumeProfileRepository`.
+- Added authenticated resume list, create, edit and delete routes under `/careers/resumes`.
+- Every read, update and delete is scoped to the authenticated principal email; the owner is assigned server-side on create.
+- Added Careers menu links. Anonymous users are sent through the protected create route so Spring Security can retain the requested destination.
+
+## Phase 2 — Guided profile and templates
+- Added Classic, Modern, Creative and Fresher template choices.
+- Added personal, education, experience, skills, projects, certifications, achievements and languages fields.
+- Added optional JPG/PNG/WEBP photograph upload (5 MB limit inherited from the existing Cloudinary image service), stored in the `asmj-marketplace/resumes` folder.
+- Freshers can leave experience blank and use education/projects first.
+
+## Phase 3 — Gemini writing assistance
+- Added `ResumeAiService` using the existing Gemini configuration (`GEMINI_AI_ENABLED`, `GEMINI_API_KEY`, `GEMINI_MODEL`).
+- Supports improvement of headline, summary, experience, skills and projects after the resume has been saved once.
+- Prompt explicitly prohibits invented employers, dates, qualifications, metrics, achievements, certifications or skills.
+- Original user content is preserved if Gemini is unavailable; user must review the generated suggestion.
+
+## Routes
+- `GET /careers/resumes`
+- `GET /careers/resumes/new`
+- `POST /careers/resumes`
+- `GET /careers/resumes/{id}/edit`
+- `POST /careers/resumes/{id}`
+- `POST /careers/resumes/{id}/ai-improve`
+- `POST /careers/resumes/{id}/delete`
+
+## Configuration
+No new environment variable is required. Gemini must already be configured in Render. Photograph upload requires the existing Cloudinary environment variables.
+
+## Scope boundary
+PDF/DOCX export, live rendered resume preview, job-description tailoring, resume versioning and Android integration are not part of Phases 1–3; they can be delivered in later phases.
+
+## Validation
+ZIP integrity and source-level checks were performed. Maven compilation/tests were not run in the build environment because Maven is unavailable; run `mvn clean test` before deploying.
+
+
+### RESUME_PHASE_4_TO_5_RELEASE_NOTES.md
+
+# ASMJ Shoppe Resume Builder — Phases 4–5
+
+Base: supplied ASMJ Shoppe Resume Builder Phases 1–3 package.
+
+## Phase 4 — Live preview
+- Added owner-protected preview route `/careers/resumes/{id}/preview`.
+- Preview renders the saved resume using its selected template family and optional profile photograph.
+- Added responsive preview actions and browser print support.
+
+## Phase 5 — Export
+- Added PDF download using OpenHTMLtoPDF.
+- Added editable DOCX download using Apache POI.
+- Exports are generated from the authenticated owner's saved resume only.
+- PDF output uses a self-contained print template and does not fetch remote images; profile photograph appears in the browser preview but is omitted from generated PDF/DOCX in this release.
+
+## New routes
+- `GET /careers/resumes/{id}/preview`
+- `GET /careers/resumes/{id}/download.pdf`
+- `GET /careers/resumes/{id}/download.docx`
+
+## Dependencies
+- `com.openhtmltopdf:openhtmltopdf-pdfbox:1.0.10`
+- `org.apache.poi:poi-ooxml:5.4.1`
+
+## Security
+All preview/export routes load the resume through `findByIdAndOwnerEmail`; a user cannot export another user's resume by changing the URL.
+
+## Validation
+ZIP integrity and source-level checks completed. Maven compilation/tests were not run in this environment. Run `mvn clean test` before deployment.
+
+
+### SAME_DAY_SLOT_RULE.md
+
+Same-day pickup and delivery are allowed. Slot end must be at least one hour after current Asia/Kolkata time; already-started slots are allowed if they meet that cutoff. Server remains authoritative. Future dates, weekday and capacity checks retained. Full Maven/browser testing not performed.
+
+
+### TUTOR_CONNECT_AI_LEARNING_HISTORY_RELEASE_NOTES.md
+
+# ASMJ Shoppe Tutor Connect – AI Learning History Enhancement
+
+## Implemented
+- Added MongoDB-backed parent-owned learning conversations.
+- Saved learner, subject, question, AI answer, title and timestamps.
+- Added searchable learning history on the AI Study Help page.
+- Added conversation transcript reopening and contextual follow-up questions.
+- Follow-up requests include recent saved conversation context (up to the latest eight turns).
+- Added parent-owned conversation deletion.
+- Enforced guardian ownership and current learner consent before AI requests.
+- Uploaded image bytes are not persisted; image question text and answer are saved.
+
+## Preserved
+- Existing Gemini integration and AI safety prompt.
+- Existing learner profile and guardian consent checks.
+- Existing camera capture and image upload.
+- Existing Tutor Connect routes outside the Study Help page.
+
+## Files added
+- `TutorAiLearningConversation.java`
+- `TutorAiLearningConversationRepository.java`
+- `TutorAiLearningHistoryService.java`
+
+## Files updated
+- `TutorStudyHelpService.java`
+- `TutorConnectPortalController.java`
+- `templates/tutor/study-help.html`
+
+## Validation status
+- ZIP integrity and source-level structural checks only.
+- Maven compilation/tests not run.
+- MongoDB, Gemini, browser, Android and Render tests remain pending.
+
+
+### TUTOR_CONNECT_AI_STUDY_HELP_CONSOLIDATED_FIX.md
+
+# Tutor Connect AI Study Help – Consolidated Layout and Teaching Fix
+
+Based on the uploaded `ASMJ_Shoppe_Tutor_Connect_Approved_Chat_Design(1).zip`.
+
+## Root causes addressed
+
+1. The chat was still constrained by Bootstrap's `.container` max-width. The Study Help page now overrides that width responsively, up to 1280px on desktop.
+2. The previous Markdown renderer was double-escaped: its regular expressions were matching literal backslashes rather than Markdown markers, and its newline splitting was incorrect. The renderer has been corrected and exercised against a sample answer containing headings, bold text, lists, and inline dollar-delimited math.
+3. Gemini's prior prompt allowed broad conversational/story-style answers and did not require a predictable teaching structure. It now requests concise, age-appropriate explanations with a short objective, numbered steps, a standalone final answer, and a short practice question (except simple factual follow-ups).
+4. Gemini math output is normalized to plain school notation. Inline/display dollar delimiters and common TeX wrappers/commands are removed or converted to readable arithmetic symbols.
+
+## Preserved
+
+- Existing Study Help route and form POST flow.
+- Saved conversation IDs and same-chat follow-ups.
+- Guardian/learner ownership and consent checks.
+- Image upload and camera capture fields/controls.
+- Existing learning history persistence and context retrieval.
+- Existing site header/navigation and shared layout.
+
+## Validation performed
+
+- ZIP integrity check passed.
+- All three inline JavaScript blocks passed `node --check`.
+- Markdown renderer smoke test passed for heading, bold, list, and `$15$` normalization.
+- Extracted Java math-normalization method compiled with `javac` and passed inline-dollar and TeX-array smoke tests.
+
+## Not performed
+
+- Full Maven/Spring Boot compilation (Maven and Maven wrapper are not available in this environment).
+- Live Gemini API test.
+- Browser visual test against Render, mobile device test, MongoDB test, or production deployment.
+
+Deploy to a staging/Render preview first and test the same existing conversation with a new arithmetic question and a follow-up.
+
+
+### TUTOR_CONNECT_AI_STUDY_HELP_FORMATTING_FOLLOWUP.md
+
+# Tutor Connect Study Help – Formatting Follow-up
+
+This update is based on the user's latest Render screenshot after the consolidated layout repair.
+
+## Screenshot findings
+- The chat now fills the central page width; the earlier half-screen layout problem is materially improved.
+- AI responses still appear as a single unformatted paragraph. The model emitted a heading and section labels inline rather than on separate lines.
+- The AI declined the user's explicit request for a table. This was caused by the previous system prompt explicitly prohibiting Markdown tables.
+
+## Corrections in this update
+- Prompt now requires headings, each step, calculations, final answer and practice question to be separated by line breaks.
+- Explicit table requests must be honoured with a Markdown table; multiplication tables use Number, Calculation and Answer columns.
+- The browser Markdown renderer now supports pipe-delimited Markdown tables and formats them as responsive HTML tables.
+- Renderer separates common inline section labels (What we need to find, Step N, Final Answer, Try it) so legacy/poorly line-broken answers are more readable.
+- Added styling for readable, horizontally scrollable tables on small screens.
+
+## Preserved
+- Existing conversation persistence and follow-up workflow.
+- Existing guardian/learner ownership and consent validation.
+- Existing camera and image upload flow.
+- Existing site navigation and the previously corrected chat layout.
+
+## Validation
+- All three inline JavaScript blocks pass `node --check`.
+- Renderer smoke test passed for heading, section label, Markdown table, and final answer.
+- Standalone Java math-normalizer compilation/smoke test passed.
+- ZIP integrity passed.
+
+## Not performed
+Full Maven/Spring compilation, live Gemini request, browser/Render deployment test, Android test, and MongoDB integration test remain unverified.
+
+
+### TUTOR_CONNECT_CLASSROOM_UI_UPDATE.md
+
+# Tutor Connect classroom UI update
+
+## Changes
+- Redesigned the classroom overview and agreement classroom detail pages with responsive cards, clearer hierarchy and mobile-friendly actions.
+- Scheduled sessions now show an explicit formatted weekday, date and 12-hour start time (for example: Saturday, 19 Dec 2026 · 05:00 PM).
+- The overview provides a visible Join online class action for online sessions with a meeting URL.
+- The agreement detail retains scheduling, attendance, whiteboard, learning work and submission workflows.
+- Join action continues through the authenticated ASMJ Shoppe join endpoint; it does not expose the raw Jitsi URL in page markup.
+- No changes to Jitsi recording policy or booking/agreement business rules.
+
+## Verification
+- Source ZIP structure retained.
+- Maven compilation was not run because Maven is unavailable in the build environment.
+- Deploy to a test environment and verify using both the assigned tutor and parent/student accounts.
+
+
+### TUTOR_CONNECT_PHASE_1_STUDY_HELP_NAVIGATION_RELEASE_NOTES.md
+
+# ASMJ Shoppe – Tutor Connect Phase 1: Study Help Navigation Foundation
+
+## Scope completed
+- Removed the general marketplace "AI Search" entry from the shared desktop navigation.
+- Replaced it with a customer-only "Study Help" entry pointing to `/tutor-connect/study-help`.
+- Replaced the homepage AI marketplace search shortcut with a customer-only Study Help shortcut. Anonymous visitors see a "Find a tutor" shortcut instead.
+- Added an AI Study Help entry inside the existing Tutor Connect navigation and Explore All menu.
+- Added the protected Tutor Connect Study Help landing page with a responsive introduction to planned study support: questions, explanations, practice/revision and image-based homework.
+- Connected the page to existing Tutor Connect destinations: classroom, learner profiles and tutor directory.
+- Study Help route requires `ROLE_CUSTOMER` and uses the existing Tutor Connect enabled/disabled setting.
+- The page clearly states that AI question-answering is not enabled yet; no fake AI response or nonfunctional chat box is shown.
+
+## Marketplace AI retirement
+- The old `/ai/shop-assistant` browser page now redirects to `/products`, so general shoppers are returned to normal catalogue search.
+- The existing `/api/ai/shop-search` endpoint and response contract are retained for compatibility; no mobile/API contract was removed.
+- No marketplace search database, rental logic, Tutor Connect API or Android implementation was changed.
+
+## Next Tutor Connect phases
+1. AI question-answering with class/subject-aware explanations.
+2. Image capture and homework upload.
+3. Persistent conversations and learning history.
+4. Practice quizzes and progress.
+5. Parent/teacher review and classroom integration.
+6. Android Study Help experience.
+7. Safety, consent, usage limits and release testing.
+
+## Validation
+- Static checks confirm removal of the marketplace AI navigation links, Study Help route exposure, customer-role protection, and legacy API preservation.
+- POM XML parsed successfully; ZIP integrity verified.
+- Maven compilation, browser testing and live deployment tests were not run. Run `mvn clean test` and verify customer, vendor and anonymous navigation after deployment.
+
+
+### TUTOR_CONNECT_PHASE_2_1_AI_DIAGNOSTICS_IMAGE_QUESTIONS_RELEASE_NOTES.md
+
+# Tutor Connect Study Help – Phase 2.1
+
+## Included
+- Added diagnostic Gemini error handling for HTTP 400/401/403/404/429/5xx responses.
+- Server logs now record the Gemini HTTP status and a bounded, sanitized response body; API keys are not logged.
+- Parent-facing messages distinguish likely model/request configuration, authentication/access, quota/rate-limit and temporary provider failures.
+- Added optional image upload to the existing Study Help question form.
+- Supports JPG, PNG and WebP images up to 5 MB, with mobile camera capture hint and existing gallery/file selection.
+- Gemini receives the image as inline image data together with the learner's question; image-only submissions are supported.
+- Retains authenticated parent account, learner ownership and current guardian-consent checks.
+- Does not persist the question, answer or uploaded image as Learning History in this phase.
+
+## Render configuration
+Existing application defaults supply the Gemini base URL. No `GEMINI_BASE_URL` variable is required unless the endpoint is intentionally overridden.
+
+Expected environment variables:
+- `GEMINI_AI_ENABLED=true`
+- `GEMINI_API_KEY=<secret key>`
+- `GEMINI_MODEL=gemini-2.5-flash` (or a model currently enabled for the API key)
+
+## Testing
+ZIP integrity and source/static checks performed. Maven compilation and live Gemini image/text requests were not run in this environment. After deployment, test a text-only question, a clear textbook image, an unsupported image type, an image over 5 MB, and inspect Render logs for any returned Gemini HTTP status.
+\n\nPhase 2.2 correction: default Gemini model updated to gemini-3.5-flash-lite following the provider's HTTP 404 notice. Image UI now presents separate Take a photo (camera capture) and Choose an image (gallery/file picker) actions; backend accepts either upload field and sends image data to Gemini.\n
+
+
+### TUTOR_CONNECT_PHASE_2_3_STUDY_HELP_ADMIN_DISPLAY_CAMERA_FIX_RELEASE_NOTES.md
+
+# Tutor Connect Phase 2.3 – Study Help display, admin toggle and camera policy
+
+- AI explanation text normalizes common LaTeX math delimiters and operators to reduce visible dollar-sign markup.
+- Camera capture permission is allowed for same-origin pages by the browser Permissions-Policy header.
+- Separate camera-capture and gallery/file selection actions remain available; camera capture depends on device/browser support.
+- Added persistent `aiStudyHelpEnabled` to Tutor Connect global settings, default OFF.
+- Admin can enable/disable AI Study Help at `/admin/tutor-connect/settings`.
+- Customer navigation links are displayed only when Tutor Connect and AI Study Help are enabled.
+- Study Help GET and POST routes enforce the admin toggle as well as existing customer/parent, learner ownership and guardian-consent checks.
+- Gemini model remains `gemini-3.5-flash-lite`.
+
+Validation: POM XML parsing, targeted source assertions and ZIP integrity checked. Maven compilation and live device/browser/Gemini tests were not run.
+
+
+### TUTOR_CONNECT_PHASE_2_4_STUDY_HELP_EMAIL_ALLOWLIST_RELEASE_NOTES.md
+
+# Phase 2.4 – Admin-managed AI Study Help email access
+
+- Added a persistent email allowlist to global Tutor Connect settings.
+- Admin can add registered Customer/Parent email IDs, separated by commas, semicolons or new lines.
+- Emails are trimmed, lowercased, deduplicated and validated on save.
+- Study Help menu is visible only to authenticated Customer accounts whose email is allowlisted, while Tutor Connect and AI Study Help master switches are enabled.
+- Both Study Help page GET and question POST enforce the same allowlist; hiding the menu alone is not treated as security.
+- Removing an email revokes access on the next request.
+- Existing student ownership and guardian consent checks remain in place.
+
+Validation: POM XML parsing, targeted static checks and ZIP integrity checked. Maven compilation and live role/login testing were not run.
+
+
+### TUTOR_CONNECT_PHASE_2_5_LIVE_CAMERA_CAPTURE_FIX_RELEASE_NOTES.md
+
+# Phase 2.5 – True live camera capture
+
+- Replaced the file-input capture hint with browser getUserMedia live camera access.
+- Open camera starts a live preview inside Study Help; Capture photo snapshots the video to JPEG and attaches it to the existing multipart cameraImage field.
+- Gallery/file selection remains a separate control.
+- Camera stream is stopped after capture, on close, and when navigating away.
+- Shows actionable errors for unsupported browser, insecure context, denied permission and unavailable camera.
+- Requires HTTPS and browser camera permission.
+- Existing server-side upload, learner ownership and guardian consent checks remain in place.
+
+Validation: POM XML parsing, targeted static checks and ZIP integrity checked. Maven compilation and real-device camera testing were not run.
+
+
+### TUTOR_CONNECT_PHASE_2_6_STANDALONE_STUDY_HELP_NAVIGATION_RELEASE_NOTES.md
+
+# Tutor Connect Phase 2.6 – Standalone AI Study Help Navigation
+
+## Purpose
+AI Study Help is an independent Tutor Connect learning facility. It must not require a student to enter or join a classroom.
+
+## Changes
+- Kept AI Study Help as its own top-level navigation destination, separate from Classroom & Learning.
+- Added AI Study Help to the Tutor Connect section of the Learning navigation dropdown.
+- Added the admin-allowlist visibility condition to the homepage Study Help quick link. Non-allowlisted customers no longer see a link that would lead to an access-denied/closed screen.
+- Preserved the registered customer/parent email allowlist, admin enable switch, learner ownership checks, consent checks, Gemini integration, image upload and live-camera capture implementation from Phase 2.5.
+- Did not change classroom routes, classroom workflows, or tutor/student booking rules.
+
+## Access behaviour
+- An authorised, signed-in Customer/Parent sees AI Study Help in the Tutor Connect navigation and homepage quick links.
+- A customer not included in the admin email allowlist does not see those links and remains blocked by the server-side access checks.
+- AI Study Help remains usable independently of active tuition agreements or classroom membership, subject to existing learner-profile and consent requirements.
+
+## Validation
+- Template source changes inspected and targeted text checks passed.
+- POM XML structure retained unchanged.
+- Maven compilation and browser/device testing were not run in this environment.
+
+
+### TUTOR_CONNECT_PHASE_2_7_FEES_PAYMENTS_WORKSPACE_RELEASE_NOTES.md
+
+# Tutor Connect Phase 2.7 — Fees & Payments Workspace
+
+## Scope
+- Promotes the existing tuition billing page as a dedicated **Fees & Payments** workspace.
+- Renames the authenticated customer navigation item from Tuition billing to Fees & Payments.
+- Adds payment-tracker summary counts for parent bills, tutor bills, parent actions awaiting confirmation, and tutor declarations awaiting parent confirmation.
+- Clarifies the separate parent/guardian and tutor/teacher payment tracker sections.
+- Adds quick navigation back to Classroom and Bookings & Agreements.
+- Adds an Admin-only, read-only tuition payment tracker showing the latest 500 monthly bills, received amounts, payment statuses, references/notes, disputes and commission status.
+- Separates the Admin tuition payment tracker from the existing commission verification queue.
+
+## Existing workflows preserved
+- Parent issues monthly bills from active agreements.
+- Tutor declares direct tuition receipts with UTR/bank reference or cash/bank-transfer note.
+- Parent confirms or disputes the tutor's declaration.
+- Tutor commission becomes payable from confirmed receipts.
+- Tutor declares commission payment and Admin verifies it.
+- Existing mobile billing API endpoints and MongoDB bill model are unchanged.
+
+## Payment integration status
+Online checkout is not implemented by this phase. The existing service intentionally blocks online payment initiation until a payment partner is configured. No payment is collected by this change.
+
+## Validation
+- Source ZIP structure and targeted static checks: performed.
+- Maven compilation and application startup: not run in this environment.
+- Render deployment and role-based browser testing: pending.
+
+
+### TUTOR_CONNECT_PHASE_2_AI_STUDY_HELP_RELEASE_NOTES.md
+
+# Tutor Connect – Phase 2: AI Study Help
+
+## Delivered
+- Added a working Study Help question form to `/tutor-connect/study-help`.
+- Parent/customer selects a learner profile and subject, then asks a question (3–1,200 characters).
+- Added `TutorStudyHelpService`, which uses the existing server-side Gemini configuration and model settings.
+- Prompt is tailored to the learner's recorded grade and age band, with child-friendly, step-by-step explanations and a check-for-understanding prompt.
+- Added parent ownership and current guardian-consent validation before any learner context is sent to Gemini.
+- Restricted both the Study Help page and all its sub-routes to `ROLE_CUSTOMER`.
+- AI response is rendered as text (not HTML) and includes a reminder for parent/teacher review.
+- Clear messages are shown when Gemini is disabled, unavailable, or returns no answer.
+
+## Configuration
+Set these Render environment variables (keep the API key server-side):
+- `GEMINI_AI_ENABLED=true`
+- `GEMINI_API_KEY=<your Gemini API key>`
+- `GEMINI_MODEL=gemini-2.5-flash` (or another model enabled for your key)
+
+The existing `GEMINI_BASE_URL` default is retained. Never put the key in HTML, JavaScript, browser storage, or Android configuration.
+
+## Scope / limitations
+- This phase answers one question per form submission; it does not save conversation history.
+- Image upload/camera capture, quizzes, and persistent Learning History are not part of this phase.
+- The existing marketplace AI search API and its contract are unchanged.
+- A parent/guardian should supervise use and review important answers. AI output may be incorrect.
+
+## Verification
+- ZIP integrity, POM XML, source-level route/security checks and template checks were run when packaging.
+- Maven compile/tests and live Gemini/Render tests were not run in this environment. Deploy to a staging service first and test with a customer/parent account that has a current-consent learner profile.
+
+
+### TUTOR_CONNECT_PHASE_8_9_AND_MENU_RELEASE_NOTES.md
+
+# Tutor Connect Phases 8–9 and direct menu navigation
+
+## Included in this source update
+- Added `tutor_saved_lessons` MongoDB document and repository.
+- Added participant-authorized lesson snapshot save/read endpoints and a saved-lessons list page.
+- Added a Save lesson / Saved lessons action area to the whiteboard page.
+- Promoted Tutor Connect actions into a dedicated first-level website navigation menu: Find a tutor, Demo & tuition requests, My classes / Join classroom, My learners, Tuition payments, Become a tutor.
+- Android customer menu now exposes Find a Tutor, Demo & Tuition Requests, and My Classes / Join Classroom as separate top-level menu items.
+
+## Important limitations requiring verification
+- The current whiteboard page must expose its current board JSON to the snapshot button. The helper checks `data-board-json` or `window.tutorWhiteboardGetState`; if neither exists it reports that it cannot snapshot. Wire the existing board state serializer to `window.tutorWhiteboardGetState` before relying on Save lesson.
+- Snapshot read endpoint returns the board JSON; loading that snapshot back into the live board UI requires the whiteboard client to consume the returned JSON. The archive page intentionally does not silently overwrite the live board.
+- Android whiteboard is not a native canvas implementation in this increment; Android menu shortcuts open the existing authenticated web workflows.
+- Full PDF lesson export, native Android drawing, WebSocket synchronization and full equation/graph/geometry suite remain follow-up work.
+
+## Security
+- Lesson save/read endpoints call the existing classroom participant check and persist tutor/parent IDs.
+- No public access is added. Existing Jitsi integration and recording-disabled policy are unchanged.
+
+
+### TUTOR_CONNECT_REDESIGN_MILESTONE_1.md
+
+# ASMJ Tutor Connect redesign — Milestone 1
+
+## Scope
+Modern, responsive workflow refinements for the website, with existing Spring MVC routes, Thymeleaf model attributes, security checks, MongoDB documents, booking rules, agreement flow, and Jitsi join controller retained.
+
+## Changes
+- Reframed the enquiry list as **My Bookings & Requests**, with clear parent and tutor sections.
+- Improved the booking request form hierarchy and primary action styling.
+- Updated classroom language to **My Classroom** / **Join classroom**.
+- Applied a cleaner blue, low-clutter visual treatment to the enquiry detail workflow.
+- Preserved existing server-rendered form actions and CSRF fields.
+
+## Files
+- `src/main/resources/templates/tutor/enquiries.html`
+- `src/main/resources/templates/tutor/enquiry-detail.html`
+- `src/main/resources/templates/tutor/classroom.html`
+- `src/main/resources/templates/tutor/classroom-detail.html`
+
+## Validation
+Full Maven compile/test could not be run in this environment because Maven is not installed. No production deployment was performed.
+
+
+### TUTOR_CONNECT_STUDY_HELP_ANSWER_PRESENTATION_FIX.md
+
+# Tutor Connect Study Help – Answer Presentation Correction
+
+Built from the latest deployed-source candidate uploaded by the user:
+`ASMJ_Shoppe_Tutor_Connect_Study_Help_Consolidated_Workspace_Repair.zip`.
+
+## What the latest screenshot revealed
+- Chat history and the two-column workspace are now visible and working visually.
+- AI responses still display literal Markdown heading/bold markers and collapse the title, explanation, steps and final answer into a single paragraph.
+- The client renderer had a label-matching collision: its generic `Answer:` rule matched the word “Answer” inside `**Final Answer:**`, splitting the bold label in the middle. This caused the final-answer label to appear as raw text.
+- The renderer also split text at number-plus-period patterns, which could break ordinary arithmetic such as “5.” in the middle of a sentence.
+
+## Corrections
+- Replaced the Study Help response renderer with a deterministic line-aware renderer.
+- Split headings and known instructional labels even when Gemini returns them inline in one line.
+- Correctly recognize `**Final Answer:**` and `**Try it:**` without splitting the label.
+- Render each Step N as a separate visual block.
+- Render title, What we need to find, Step 1/2, Final Answer and Try it as distinct elements.
+- Removed unsafe generic splitting at any number followed by a period.
+- Kept safe text escaping before inserting formatted HTML.
+- Kept Markdown list and table rendering.
+- Updated Gemini prompt to show the exact required structure and insist on separate lines and real Markdown tables.
+
+## Validation
+- ZIP integrity passed.
+- Both inline JavaScript blocks pass `node --check`.
+- Renderer smoke test passed against the exact screenshot-style response:
+  `### 10 Multiplication Table What we need to find: ... Step 1: ... Step 2: ... **Final Answer:** 50 **Try it:** ...`
+- Smoke output contains distinct heading, section, step, final-answer and practice-question HTML blocks.
+
+## Not performed
+- Full Maven/Spring Boot compilation.
+- Live Gemini API test.
+- Browser visual test, MongoDB integration test or Render deployment test.
+
+
+### TUTOR_CONNECT_STUDY_HELP_CONSOLIDATED_WORKSPACE_REPAIR.md
+
+# Tutor Connect Study Help – Consolidated Workspace Repair
+
+Built from the user's uploaded `ASMJ_Shoppe_Tutor_Connect_Study_Help_Formatting_Followup(1).zip`.
+
+## Root causes found
+1. The learning-history panel was explicitly hidden by the Study Help CSS and was conditionally omitted whenever a conversation was open. This made history disappear exactly when users needed to switch chats.
+2. The page markup had an incorrectly closed outer section around the history panel. The chat panel was effectively outside the intended Thymeleaf layout fragment, creating unreliable page structure and spacing.
+3. The chat card used a fixed viewport height and a flex-growing transcript. With short conversations this created a large blank area between the answer and composer.
+4. Gemini sometimes returned section labels inline in a single paragraph. The previous renderer split labels into lines but still collected ordinary lines into the same paragraph, so steps remained visually joined.
+
+## Consolidated changes
+- Rebuilt Study Help into one valid Thymeleaf layout fragment.
+- Added a persistent left-side chat-history panel, visible while a conversation is open.
+- Added search across saved conversation title, subject and learner.
+- Added active-chat highlighting and New Chat controls.
+- Kept existing conversation links and same-chat follow-up POST workflow.
+- Replaced the fixed-height chat canvas with content-driven height; the transcript scrolls only after reaching a sensible maximum height.
+- Positioned the composer immediately after the transcript instead of at the bottom of an artificially tall empty card.
+- Removed the large hero, feature cards, and unnecessary top spacing from this page.
+- Added a compact horizontal history strip on mobile.
+- Rebuilt response rendering so titles, What we need to find, Step N, Final Answer and Try it become separate visual blocks even if Gemini puts them inline.
+- Kept Markdown lists and real Markdown tables supported.
+- Added server-side normalization so common section markers are separated before saving.
+- Preserved guardian/learner consent validation, ownership checks, camera capture, image upload, and existing MongoDB conversation history.
+
+## Validation performed
+- ZIP integrity passed.
+- HTML parsed successfully; one main content region and balanced section structure confirmed.
+- Both inline JavaScript blocks passed `node --check`.
+- Renderer smoke test passed for inline headings, section labels, separate steps, final answer and Try it.
+- Markdown table renderer smoke test passed.
+- Java formatting helpers compiled with `javac` and passed a formatting smoke test.
+
+## Not performed
+- Full Maven/Spring Boot compilation (Maven and Maven wrapper are not available here).
+- Live Gemini API test.
+- Browser visual test against Render.
+- MongoDB integration test or production deployment test.
+- Android test.
+
+## Deployment note
+Use this ZIP as a full source replacement for the previous Study Help formatting follow-up build. Deploy to a staging/preview environment first. Test: open an older conversation, switch to another item from history, start a new chat, submit a multi-step question, ask a follow-up, and request a Markdown table.
+
+
+### TUTOR_CONNECT_STUDY_HELP_DIRECT_ANSWER_FIX.md
+
+# Tutor Connect Study Help – Direct Answer Behaviour
+
+Built from the latest user-provided Request Intent Fix source ZIP.
+
+## User requirement clarified
+The desired default is a direct, natural answer to the learner's question. The user does not want routine answers wrapped in labels such as "Step 1", "Step 2", "What we need to find", "Final Answer", or "Try it", nor raw Markdown/LaTeX symbols.
+
+## Changes
+- Replaced the forced lesson template with a direct-answer-first Gemini prompt.
+- Default response: one or two short, natural paragraphs in age-appropriate language.
+- No unsolicited step labels, headings, quizzes, practice questions or worksheet structure.
+- Use steps only when explicitly requested or genuinely needed for a multi-stage solution.
+- Stories and other writing tasks are answered in the requested form.
+- Tables/lists are used when requested.
+- Frontend renderer strips common Markdown heading/bold/code markers and unwanted "Step N"/section labels from existing stored responses before display.
+- Markdown tables remain supported.
+- Existing chat history, conversation persistence, same-chat follow-up, consent checks, and image upload/camera controls are retained.
+
+## Validation
+- ZIP integrity checked.
+- Both inline JavaScript blocks pass `node --check`.
+- Renderer smoke test confirms heading/bold/Step/Final Answer markers are removed and the answer is displayed as natural text.
+- Full Maven/Spring compilation, live Gemini test, MongoDB integration, browser test and Render deployment have not been performed.
+
+## Deployment
+Use as a complete replacement for the previous Request Intent Fix ZIP. Test a simple factual question, a simple arithmetic question, a story request, and a question that explicitly asks for steps.
+
+
+### TUTOR_CONNECT_STUDY_HELP_REQUEST_INTENT_FIX.md
+
+# Tutor Connect Study Help – Request Intent and Creative Writing Fix
+
+Based on the latest source package `ASMJ_Shoppe_Tutor_Connect_Study_Help_Answer_Presentation_Fix.zip`.
+
+## Issue identified
+The previous Gemini system prompt contained a blanket instruction: "Never write a story, speech, essay or single long paragraph." It also required a fixed step-by-step lesson structure for every request. This directly caused the refusal and irrelevant vocabulary exercise shown in the user's screenshot.
+
+## Correction
+The Study Help prompt now classifies the learner's request and chooses a suitable response style:
+- Stories, poems, letters, essays, dialogues and other safe writing tasks are completed directly in the requested format.
+- A story request receives an actual age-appropriate story with a beginning, middle and ending, not a refusal or a substitute vocabulary exercise.
+- Factual explanations use clear headings and short sections.
+- Maths uses separate calculations and brief explanations.
+- Explicit table requests produce Markdown tables.
+- Short-answer requests remain short.
+- No unsolicited quiz or practice question is appended to creative-writing responses.
+- Child-safety protections remain in place without rejecting harmless schoolwork.
+
+## Validation
+- ZIP integrity checked.
+- Source inspection confirms the blanket story/essay prohibition has been removed and the creative-writing routing instructions are present.
+- Full Maven/Spring compilation, Gemini API test, browser test and Render deployment have not been run in this environment.
+
+## Deployment
+Use this as a full replacement for the previous Answer Presentation Fix package. After deployment, test a story request ("Please write a story on a cow"), a factual question, a maths question and an explicit table request.
+
+
+### TUTOR_WHITEBOARD_PHASE_1_GUIDE.md
+
+# ASMJ Tutor Connect Whiteboard – Phase 1
+
+## Current integration
+- Existing Jitsi meeting creation and join flow is preserved.
+- Each scheduled online class now has an authenticated whiteboard page.
+- Whiteboard state is stored in MongoDB collection `tutor_whiteboard_states`.
+- The assigned tutor can draw, erase, undo, clear, and enable/disable student drawing.
+- Parent/student account can view the board and draw only when the assigned tutor enables permission.
+- Access is checked against the existing TutorClassSession participant IDs on every page/API request.
+- Jitsi remains in its existing meeting URL and opens separately from the whiteboard page.
+
+## Teacher quick guide
+1. Sign in with the assigned tutor account.
+2. Open Tutor Connect → Classroom → the active agreement.
+3. Find the scheduled online class and select **Open whiteboard**.
+4. Open **Join online class** in another tab for Jitsi video/audio.
+5. Use Pen, Colour and Width to write. Use Eraser, Undo or Clear board as needed.
+6. Enable **Allow student to write and draw** when learners should annotate.
+7. Select Save now; strokes also save after each completed drawing stroke.
+
+## Student quick guide
+1. Sign in with the linked parent/student account.
+2. Open the same classroom agreement and select Open whiteboard.
+3. The board updates automatically while the page is open.
+4. Drawing is read-only until the teacher enables student drawing.
+
+## Current limitations / next work
+- This is a first web whiteboard foundation, not a full collaborative whiteboard suite.
+- Synchronisation currently polls the backend (about every 1.2 seconds); it is not a WebSocket stream.
+- Concurrent drawing by multiple people can overwrite a recent snapshot; use teacher-led drawing for this phase.
+- No PDF/image/worksheet import, mathematical symbols, text boxes, shape tools, multi-page boards, or PDF export yet.
+- Android native whiteboard integration is not included in this website patch. Android repository review found no existing Jitsi SDK integration; mobile integration should be implemented as a separate Android phase after deciding whether to open the secured web board in a WebView or add a native canvas.
+- Recording remains unchanged and disabled as previously specified.
+
+
+### TUTOR_WHITEBOARD_PHASE_3_4_RELEASE_NOTES.md
+
+# ASMJ Tutor Connect Whiteboard — Phases 3 & 4
+
+## Phase 3 — live shared board
+- Existing authenticated classroom page and participant check remain in place.
+- Board state is polled every 800 ms while the classroom is open, so tutor/parent windows receive remote updates without requiring a separate WebSocket service.
+- Saves include the last observed board timestamp. The server rejects stale writes with HTTP 409 instead of silently overwriting another participant's newer board.
+- Tutor-only permission control for student drawing remains enforced server-side.
+- Jitsi remains a separate video meeting; recording remains disabled.
+
+## Phase 4 — lesson materials and equation support
+- Assigned tutor can upload a PDF worksheet (maximum 8 MB) through the authenticated session endpoint.
+- PDF is stored through the existing Cloudinary document upload service; the shared worksheet URL/name are stored in the session's whiteboard state and shown to the class participants.
+- Added equation/text annotation tool for expressions such as `2x + 5 = 15`.
+- Added board export using browser print dialog; choose “Save as PDF”. This exports the visible canvas as a PDF page.
+- Existing pen, eraser, colour, width, undo, clear, save, and student drawing permission are retained.
+
+## Endpoints
+- GET `/api/tutor-connect/classroom/sessions/{id}/whiteboard`
+- PUT `/api/tutor-connect/classroom/sessions/{id}/whiteboard` (includes `expectedUpdatedAt`)
+- POST `/api/tutor-connect/classroom/sessions/{id}/whiteboard/permissions`
+- POST `/api/tutor-connect/classroom/sessions/{id}/whiteboard/worksheet` (multipart `file`, tutor only)
+
+## Deployment requirements
+- Existing MongoDB and Cloudinary configuration must be available in Render.
+- No new Maven dependency or new environment variable is introduced.
+- The Android source is included unchanged. The shared REST endpoints can be used by a later native Android whiteboard client; this release does not claim native Android canvas implementation.
+
+## Verification status
+- Source-level edits and ZIP packaging only. Maven build and live Render testing were not available in this environment; run `mvn -B -DskipTests package` before deployment and verify upload, two-window synchronization, stale-save conflict, and PDF export in a test classroom.
+
+
+### WEBSITE_PHASE_3_5_RELEASE_NOTES.md
+
+# Website phase 3–5 implementation
+Base: previous generated phase 1–2 ZIP, not verified as latest deployment. Android unchanged.
+
+- Measured cart uses integer base units (g/ml), supports fractional kg/litre via base units, server-side price, bulk discount, coupon eligible subtotal and order item snapshots. Existing stock deduction/restock uses base units.
+- Existing payment proof, UTR, vendor verification and payment ledger are reused. Vendor can send itemized bill notification to order chat after acceptance. Bill PDF and verified-payment receipt PDF are available to order participants/admin.
+- Privacy version and timestamp stored on website registration. Website registration requires agreement; legacy mobile registration is unchanged and does not record privacy acceptance. Policy is a draft for business/legal review, not legal certification.
+- Landing/menu backup included separately. Existing modules retained.
+- Not full production validation. Full Maven, Thymeleaf, browser, Atlas and Render tests required. Concurrent stock reservation remains non-atomic in existing checkout; do not treat as oversell-safe. Existing direct Cloudinary proof URLs remain subject to existing access controls; no private media migration.
+
+Production blockers: test full checkout and PDF rendering against the deployed dependency versions. Existing stock updates are not atomic and can oversell under concurrent checkouts. Existing payment evidence uses the configured Cloudinary upload mechanism; verify access restrictions before exposing sensitive proofs. Website privacy policy is not a substitute for legal review or a published business contact/retention schedule.
+
+
+### WHITEBOARD_AND_SURESH_SEED_RELEASE.md
+
+# ASMJ Shoppe – Whiteboard Toolbar & Suresh Demo Stores
+
+## Whiteboard toolbar
+The classroom whiteboard template now includes:
+- Freehand pen and eraser
+- Line, arrow, rectangle, ellipse/circle and triangle tools
+- Optional grid overlay
+- Function graph presets: y=x, y=x², y=2x+1, sin(x), cos(x), √x
+- Equation text annotation
+- Undo, clear, manual save, current-page image/PDF print
+
+New content is serialized into the existing `boardJson` as `shapes`, `graph`, and `grid`, while retaining `strokes` and `annotations` for backward compatibility. Existing GET/PUT whiteboard APIs remain in use.
+
+## Demo store seeding (opt-in)
+The new `SureshMarketplaceSeeder` is disabled by default. Configure Render environment variables:
+- `APP_SEED_SURESH_STORES_CREATE=true`
+- `APP_SEED_SURESH_STORES_PASSWORD=12345678`
+
+The password is encoded using the application's configured `PasswordEncoder`. The seeder creates these accounts if absent:
+- `suresh.clothes@asmj.co.in`
+- `suresh.vegetables@asmj.co.in`
+- `suresh.allinone@asmj.co.in`
+
+It creates vendor profiles and sample products idempotently using a stable seed key. Existing accounts are not overwritten or have their password/approval status changed. New vendor accounts are created as `PENDING`; new products are `PENDING` to respect the existing admin approval workflow. Admin approval is required before they become public/available for orders.
+
+Products use existing marketplace category master data. The seeder adds the required demo subcategories to the matching active master categories only when missing. If a required active parent category is absent, products in that category are skipped and logged.
+
+The seed password is intentionally not stored in source control. Disable seeding after the initial run by setting `APP_SEED_SURESH_STORES_CREATE=false` or removing the environment variables. Do not leave the shared demo password on public production accounts; change it before exposing the accounts to real users.
+
+## Validation
+- ZIP archive integrity checked.
+- Source/template changes inspected.
+- Maven build and browser/device tests were not run in this environment.
+- Test on staging: tutor draws each shape, plots each graph preset, saves, refreshes, and confirms student view; test Clear Board with graph and shapes.
+- Approve vendor accounts and products through existing admin workflows before expecting them to appear publicly.
+
+
+### WHITEBOARD_PHASE_2_TEACHER_GUIDE.md
+
+# ASMJ Tutor Connect Whiteboard – Phase 2 guide
+
+## Phase 1 build correction
+Fixed the Java string literal in TutorWhiteboardState.java. The default JSON is now the valid Java literal `"{\\"strokes\\":[]}"`.
+
+## Phase 2 tools added
+- Pen, eraser, colour and line width.
+- Text annotation (short text prompt).
+- Rectangle, circle, line and arrow tools.
+- Undo and clear current page.
+- Multiple pages with previous/next/add page controls.
+- Download current page as PNG.
+- Manual save and automatic save after a completed drawing action.
+- Existing teacher-controlled student drawing permission remains.
+
+## Teacher use
+1. Sign in with the assigned tutor account.
+2. Open Tutor Connect → Classroom → the relevant agreement/session.
+3. Choose Open whiteboard. Open Join online class separately for Jitsi audio/video.
+4. Choose Pen, Text, Rectangle, Circle, Line or Arrow.
+5. Set colour and width before drawing.
+6. Use Add page to create a new board page.
+7. Use Download PNG to save the currently visible page.
+8. Enable student drawing only when ready for student participation.
+
+## Student use
+- Open the same class whiteboard from the linked parent/student account.
+- View pages and follow teacher annotations.
+- Drawing becomes available only when the teacher enables it.
+
+## Important limitations
+- Synchronisation still uses polling, not WebSockets; simultaneous drawing can overwrite another participant's latest snapshot.
+- Worksheet/PDF upload, mathematical equation editor, image annotation, PDF export of all pages, and Android native integration are not included in this phase.
+- The Android project is included unchanged. Its Jitsi/native whiteboard runtime integration remains future work.
+- Class access is authenticated; each controller request checks membership using the existing TutorClassroomService.
+- Recording remains disabled.
+
+
+### WHITEBOARD_SHAPES_GRAPH_UPDATE.md
+
+# Whiteboard drawing tools update
+
+Added client-side rectangle, ellipse/circle, line, arrow and triangle tools, a toggleable grid, and graph presets (x, x^2, 2x+1, sin(x), cos(x), sqrt(x)). Shapes and graph point data are serialized with the existing board JSON and restored by polling. Existing API routes and participant checks are unchanged.
+
+Limitations: graphing currently offers a safe preset list rather than arbitrary expression parsing; grid visibility is a local display aid. This update does not add WebSocket transport or native Android canvas rendering. Multi-page PDF export and a full symbolic equation editor remain separate work. Test in both tutor and student sessions before production use.
