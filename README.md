@@ -1820,3 +1820,10 @@ Limitations: graphing currently offers a safe preset list rather than arbitrary 
 - Existing pickup orders fall back to the current vendor profile when the original snapshot is missing; this cannot reconstruct a historical address.
 - READY_FOR_PICKUP sends an in-app notification directing the customer to My Orders.
 - Browser-printable invoice is updated; no separate PDF generation was added. Mobile app/API was not changed.
+
+
+## Customer shopping and history update
+- Customer dashboard now displays product search, latest eligible products, recently viewed products and order activity without expanding a panel.
+- Customer history routes: /customer/history/orders, /customer/history/chats and /customer/history/payments. Existing order and chat workflows are retained.
+- Payment history shows recorded transactions and fallback order payment status for legacy/unrecorded orders; it is not a bank statement.
+- Product recommendations use existing approved-vendor eligibility. History is account-scoped; guest chats are not migrated.

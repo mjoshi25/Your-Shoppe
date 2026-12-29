@@ -127,6 +127,10 @@ public class DashboardController {
   model.addAttribute("customerTutorRequestCount",customerTutorRequests.size());
   model.addAttribute("customerWishlistCount",savedItems.size());
   model.addAttribute("customerRecentlyViewedCount",viewedItems.size());
+  var featuredProducts=products.findByStatusAndVendorUserIdInOrderByCreatedAtDesc(ProductStatus.ACTIVE,publicEligibility.vendorIds(),PageRequest.of(0,16)).getContent().stream().filter(publicEligibility::allowed).limit(8).toList();
+  model.addAttribute("customerFeaturedProducts",featuredProducts);
+  model.addAttribute("customerRecentProducts",viewedItems.stream().map(v->products.findById(v.getProductId()).orElse(null)).filter(java.util.Objects::nonNull).filter(publicEligibility::allowed).limit(6).toList());
+
   model.addAttribute("recentCustomerOrders",customerOrders.stream().limit(5).toList());
   model.addAttribute("recentCustomerRentals",customerRentals.stream().limit(3).toList());
   model.addAttribute("recentCustomerServiceBookings",customerServiceBookings.stream().limit(3).toList());
