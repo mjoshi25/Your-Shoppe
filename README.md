@@ -1813,3 +1813,10 @@ Limitations: graphing currently offers a safe preset list rather than arbitrary 
 - Fixed malformed product eligibility predicate in ProductReviewController.
 - Active eligible products and archived products remain reviewable by customers with qualifying orders.
 - Maven compilation not executed locally.
+
+## Shop pickup details
+- Checkout displays the registered vendor pickup address; new pickup orders require a complete address and six-digit PIN.
+- New orders snapshot the shop name, address, contact and coordinates. Customer My Orders, tracking and printable invoice show pickup details. Directions use Google Maps without a new API key.
+- Existing pickup orders fall back to the current vendor profile when the original snapshot is missing; this cannot reconstruct a historical address.
+- READY_FOR_PICKUP sends an in-app notification directing the customer to My Orders.
+- Browser-printable invoice is updated; no separate PDF generation was added. Mobile app/API was not changed.

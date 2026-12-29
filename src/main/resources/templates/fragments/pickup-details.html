@@ -1,0 +1,16 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="details(o)" th:if="${o.fulfilmentMethod == 'PICKUP'}" class="pickup-details" style="margin:16px 0;padding:16px;border:1px solid #d8e2ee;border-radius:12px">
+  <h3 style="margin-top:0">Shop pickup details</h3>
+  <p th:if="${o.status.name() == 'READY_FOR_PICKUP'}"><strong>Your order is ready for pickup. Please visit the shop during your selected pickup slot.</strong></p>
+  <p th:if="${o.pickupShopName != null and !o.pickupShopName.isBlank()}" th:text="${o.pickupShopName}"></p>
+  <p th:if="${o.pickupAddress != null and !o.pickupAddress.isBlank()}" th:text="${o.pickupAddress}"></p>
+  <p th:if="${o.pickupAddress == null or o.pickupAddress.isBlank()}">Pickup address is not available for this order. Please contact the vendor through order chat.</p>
+  <p th:if="${o.pickupContact != null and !o.pickupContact.isBlank()}">Contact: <span th:text="${o.pickupContact}"></span></p>
+  <p th:if="${o.requestedDate != null}" th:text="${'Pickup date: '+o.requestedDate}"></p>
+  <p th:if="${o.requestedSlotKey != null}" th:text="${'Pickup slot: '+o.requestedSlotKey.replace('|',' ')}"></p>
+  <a th:if="${o.pickupDirectionsUrl != null}" th:href="${o.pickupDirectionsUrl}" target="_blank" rel="noopener noreferrer" class="btn secondary small-btn">Get directions</a>
+</section>
+</body>
+</html>
